@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.1](https://github.com/phmatray/daisyblazor/compare/v0.12.0...v0.12.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* **kpicard:** fade the subtitle and the label once, so the subtitle passes AA contrast ([#191](https://github.com/phmatray/daisyblazor/issues/191)) ([0bb282e](https://github.com/phmatray/daisyblazor/commit/0bb282e50cda59bfe6225d27dce3e404f670400a)), closes [#170](https://github.com/phmatray/daisyblazor/issues/170)
+
 ## [0.12.0](https://github.com/phmatray/daisyblazor/compare/v0.11.0...v0.12.0) (2026-10-28)
 
 
