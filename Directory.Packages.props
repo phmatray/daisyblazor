@@ -13,7 +13,7 @@
     <PackageVersion Include="Microsoft.AspNetCore.Components.Web" Version="10.0.16" />
     <PackageVersion Include="Microsoft.AspNetCore.Components.Authorization" Version="10.0.16" />
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.16" />
-    <PackageVersion Include="Jint" Version="4.17.0" />
+    <PackageVersion Include="Jint" Version="4.18.2" />
   </ItemGroup>
 
   <!-- Documentation site (Blazor WebAssembly) -->
@@ -29,13 +29,13 @@
 
   <!-- Testing (bUnit + xUnit v3) -->
   <ItemGroup>
-    <PackageVersion Include="bunit" Version="2.13.3" />
-    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
+    <PackageVersion Include="bunit" Version="2.15.2" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageVersion Include="Shouldly" Version="4.3.0" />
-    <PackageVersion Include="xunit.v3" Version="4.0.2" />
-    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />
+    <PackageVersion Include="xunit.v3" Version="4.0.4" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
     <!-- bunit brings Microsoft.Extensions.Validation 11.0.0-rc.2 (GHSA-m28h-pj36-4364): the tests pin the fix. -->
     <PackageVersion Include="Microsoft.Extensions.Validation" Version="11.0.1" />
-    <PackageVersion Include="coverlet.collector" Version="10.1.0" />
+    <PackageVersion Include="coverlet.collector" Version="10.1.1" />
   </ItemGroup>
 </Project>
