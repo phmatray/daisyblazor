@@ -22,6 +22,11 @@
     <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="11.0.1" />
   </ItemGroup>
 
+  <!-- The build (build.cs, docs/adr/0039) -->
+  <ItemGroup>
+    <PackageVersion Include="Isotope.DotNet" Version="0.3.0" />
+  </ItemGroup>
+
   <!-- Testing (bUnit + xUnit v3) -->
   <ItemGroup>
     <PackageVersion Include="bunit" Version="2.13.3" />

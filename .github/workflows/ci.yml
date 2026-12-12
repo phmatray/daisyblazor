@@ -49,14 +49,9 @@ jobs:
           node --import ./scripts/record-layouts.mjs --test --test-concurrency=1 "tests/charts-*.test.mjs"
           git diff --exit-code -- tests/DaisyBlazor.Charts.Server.Tests/layouts.fixture.json
 
-      - name: Restore
-        run: dotnet restore
-
-      - name: Build
-        run: dotnet build --no-restore -c Release
-
-      - name: Test
-        run: dotnet test --no-build -c Release --verbosity normal
+      # Restore, compile and test with the repository's Isotope build (docs/adr/0039).
+      - name: Build & test
+        run: dotnet run build.cs -- test
 
       # Scaffold the dotnet-new app against the freshly packed packages: NuGet-only CSS build.
       - name: Template smoke test
