@@ -25,3 +25,6 @@ Thumbs.db
 .impeccable/questions/
 .impeccable/review/
 .impeccable/mocks/
+
+# act (local-ci): local secrets, never committed
+.secrets
