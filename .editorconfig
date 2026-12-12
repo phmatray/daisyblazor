@@ -18,7 +18,7 @@ csharp_style_var_elsewhere = false:warning
 csharp_new_line_before_open_brace = all
 csharp_prefer_braces = true:suggestion
 dotnet_sort_system_directives_first = true
-file_scoped_namespace = true
+csharp_style_namespace_declarations = file_scoped:warning
 
 [*.{json,js,css,yml,yaml,md}]
 indent_size = 2
