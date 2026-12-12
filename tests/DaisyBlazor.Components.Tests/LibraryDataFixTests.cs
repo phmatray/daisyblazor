@@ -161,6 +161,23 @@ public class LibraryDataFixTests : BunitContext
 
         cut.FindAll("h1, h2, h3, h4, h5, h6").ShouldBeEmpty();
         cut.Markup.ShouldNotContain("opacity: 0.5");
-        cut.Find("p.text-base-content\\/70").TextContent.ShouldBe("since Monday");
+    }
+
+    // #170: Typo.caption already fades to 70%; a second fade stacked to ~49% (4.24:1, below AA).
+    [Fact]
+    public void KpiCard_label_and_subtitle_carry_a_single_fade()
+    {
+        IRenderedComponent<KpiCard> cut = Render<KpiCard>(ps => ps
+            .Add(p => p.Label, "Open incidents")
+            .Add(p => p.Value, "42")
+            .Add(p => p.Subtitle, "since Monday"));
+
+        foreach (string text in new[] { "Open incidents", "since Monday" })
+        {
+            AngleSharp.Dom.IElement caption = cut.FindAll("p").Single(e => e.TextContent == text);
+            caption.ClassList.ShouldContain("opacity-70");
+            caption.ClassList.ShouldNotContain(c => c.StartsWith("text-base-content/"));
+            (caption.GetAttribute("style") ?? string.Empty).ShouldNotContain("opacity");
+        }
     }
 }
