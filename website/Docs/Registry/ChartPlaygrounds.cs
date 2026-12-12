@@ -44,8 +44,8 @@ internal static partial class ChartPlaygrounds
         object? instance;
         try { instance = Activator.CreateInstance(example); } catch { return null; }
 
-        var initial = new Dictionary<string, object?>();
-        var fields = new Dictionary<string, string>();
+        Dictionary<string, object?> initial = new();
+        Dictionary<string, string> fields = new();
         foreach ((string name, string raw) in attributes)
         {
             PropertyInfo? property = chart.GetProperty(name);
@@ -82,7 +82,7 @@ internal static partial class ChartPlaygrounds
     {
         Match open = Regex.Match(source, $@"<{tag}\b");
         if (!open.Success) return null;
-        var attributes = new Dictionary<string, string>();
+        Dictionary<string, string> attributes = new();
         foreach (Match a in Attribute().Matches(source[(open.Index + open.Length)..]))
         {
             if (a.Groups["end"].Success) break;

@@ -9,6 +9,9 @@
     <InvariantGlobalization>true</InvariantGlobalization>
     <!-- Dogfood the NuGet's Tailwind standalone CLI build (no Node, no npm). -->
     <DaisyBlazorBuildCss>true</DaisyBlazorBuildCss>
+    <!-- BL0016 guards JS interop against a dropped Blazor Server circuit; WebAssembly has no circuit. -->
+    <!-- BL0012 calls a StateHasChanged inside a loop of awaits unnecessary; the live progress demos need it. -->
+    <NoWarn>$(NoWarn);BL0016;BL0012</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
