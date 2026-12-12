@@ -236,7 +236,7 @@ Track progress and proposals in the [open issues](https://github.com/phmatray/da
 
 ## Contributing & releasing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the branch strategy (`main` / `release` / feature branches)
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the branch strategy (`dev` and feature branches)
 and the automated release pipeline.
 
 ## License
