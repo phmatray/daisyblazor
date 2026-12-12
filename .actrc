@@ -1,0 +1,3 @@
+-P ubuntu-latest=catthehacker/ubuntu:act-latest
+# The act images lack libicu, which dotnet needs: run invariant locally (GitHub's runners have ICU).
+--env DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1

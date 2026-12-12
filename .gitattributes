@@ -1,0 +1,4 @@
+# Line endings do not depend on each contributor's Git settings (docs/adr/0030).
+* text=auto eol=lf
+
+*.png binary

@@ -32,7 +32,7 @@
   <a href="https://www.nuget.org/packages/DaisyBlazor.Components"><img alt="Downloads" src="https://img.shields.io/nuget/dt/DaisyBlazor.Components?logo=nuget&label=downloads"></a>
   <a href="https://github.com/phmatray/daisyblazor/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/phmatray/daisyblazor/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
-  <img alt=".NET 10" src="https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet">
+  <img alt=".NET 10 | 11" src="https://img.shields.io/badge/.NET-10%20%7C%2011-512BD4?logo=dotnet">
 </p>
 
 <p align="center">
@@ -215,7 +215,7 @@ scripts/    update-deps, gen-styles, pack, test-template
 
 ## Tech Stack
 
-- **.NET 10**
+- **.NET 10 / .NET 11**
 - DaisyBlazor.Components
 - DaisyBlazor.Charts
 - bunit

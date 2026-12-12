@@ -1,7 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
+    <TargetFramework></TargetFramework>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <RootNamespace>DaisyBlazor.Charts.Server</RootNamespace>
+    <!-- Native AOT consumers can use it: trim and AOT analyzers on, warnings fail the build (docs/adr/0040). -->
+    <IsAotCompatible>true</IsAotCompatible>
     <IsPackable>true</IsPackable>
     <PackageId>DaisyBlazor.Charts.Server</PackageId>
     <Description>Server rendering for DaisyBlazor.Charts: runs the charts' bundled D3 layouts in-process with Jint (a JavaScript interpreter written in .NET, no Node), so charts render their full SVG during prerendering and static server rendering.</Description>
