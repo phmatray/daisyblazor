@@ -3,7 +3,7 @@ name: docs
 # Publish the Blazor WebAssembly docs site (website/) to GitHub Pages.
 on:
   push:
-    branches: [main]
+    branches: [dev]
     paths:
       - 'website/**'
       - 'src/**'

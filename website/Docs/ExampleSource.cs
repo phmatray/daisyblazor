@@ -5,7 +5,7 @@ namespace DaisyBlazor.Docs.Docs;
 /// <summary>The exact Razor source of an example, embedded at build time (see the csproj).</summary>
 public static class ExampleSource
 {
-    private const string RepoBlob = "https://github.com/phmatray/daisyblazor/blob/main/";
+    private const string RepoBlob = "https://github.com/phmatray/daisyblazor/blob/dev/";
     private const string Prefix = "example:";
 
     private static readonly Assembly Asm = typeof(ExampleSource).Assembly;
