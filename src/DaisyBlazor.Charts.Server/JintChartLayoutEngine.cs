@@ -5,6 +5,7 @@ using Jint;
 using Jint.Native;
 using Jint.Native.Json;
 using Jint.Native.Object;
+using Jint.Runtime.Interop;
 
 namespace DaisyBlazor.Charts.Server;
 
@@ -66,10 +67,17 @@ public sealed partial class JintChartLayoutEngine : IChartLayoutEngine, IDisposa
     private Engine CreateEngine()
     {
         Engine engine = new(o => o.EnableModules(_root.Value));
-        engine.SetValue("setTimeout", new Func<JsValue, JsValue, int>((_, _) => 0));
-        engine.SetValue("clearTimeout", new Action<JsValue>(_ => { }));
-        engine.SetValue("setInterval", new Func<JsValue, JsValue, int>((_, _) => 0));
-        engine.SetValue("clearInterval", new Action<JsValue>(_ => { }));
+        // ClrFunction, not a CLR delegate: Jint binds a delegate by reflection, which is not AOT-safe.
+        foreach (string name in (string[])["setTimeout", "setInterval"])
+        {
+            engine.SetValue(name, new ClrFunction(engine, name, (_, _) => 0));
+        }
+
+        foreach (string name in (string[])["clearTimeout", "clearInterval"])
+        {
+            engine.SetValue(name, new ClrFunction(engine, name, (_, _) => JsValue.Undefined));
+        }
+
         return engine;
     }
 
