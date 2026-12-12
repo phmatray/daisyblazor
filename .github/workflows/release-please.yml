@@ -48,6 +48,9 @@ jobs:
     if: needs.release-please.outputs.release_created == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: write # attach the packages to the release
+      id-token: write # NuGet trusted publishing: the OIDC token NuGet/login exchanges (docs/adr/0008)
     steps:
       - uses: actions/checkout@v7
         with:
@@ -58,29 +61,27 @@ jobs:
         with:
           global-json-file: global.json
 
-      - name: Test
+      # The four packages land in artifacts/ (build.cs, docs/adr/0039).
+      - name: Test & pack
         run: |
-          dotnet test --project tests/DaisyBlazor.Components.Tests/DaisyBlazor.Components.Tests.csproj -c Release
-          dotnet test --project tests/DaisyBlazor.Charts.Server.Tests/DaisyBlazor.Charts.Server.Tests.csproj -c Release
-
-      - name: Pack
-        run: |
-          set -e
-          dotnet pack src/DaisyBlazor.Components/DaisyBlazor.Components.csproj -c Release -o artifacts
-          dotnet pack src/DaisyBlazor.Charts/DaisyBlazor.Charts.csproj         -c Release -o artifacts
-          dotnet pack src/DaisyBlazor.Charts.Server/DaisyBlazor.Charts.Server.csproj -c Release -o artifacts
-          dotnet pack templates/DaisyBlazor.Templates/DaisyBlazor.Templates.csproj -c Release -o artifacts
+          dotnet run build.cs -- test pack
           ls -1 artifacts/*.nupkg
+
+      # Trusted publishing (docs/adr/0008): the OIDC token becomes a key valid for about an hour, so
+      # the login stays right before the push. Needs the nuget.org trusted publishing policy for
+      # phmatray/daisyblazor, release-please.yml.
+      - name: NuGet login (OIDC)
+        id: nuget-login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: phmatray
 
       - name: Push to NuGet
         run: |
-          set -e
-          for pkg in artifacts/*.nupkg; do
-            dotnet nuget push "$pkg" \
-              -k "${{ secrets.NUGET_API_KEY }}" \
-              -s https://api.nuget.org/v3/index.json \
-              --skip-duplicate
-          done
+          dotnet nuget push "artifacts/*.nupkg" \
+            --api-key "${{ steps.nuget-login.outputs.NUGET_API_KEY }}" \
+            --source https://api.nuget.org/v3/index.json \
+            --skip-duplicate
 
       - name: Attach packages to the release
         env:
