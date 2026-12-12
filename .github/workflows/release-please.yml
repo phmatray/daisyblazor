@@ -1,6 +1,6 @@
 name: release-please
 
-# Derives the next semantic version from Conventional Commits on every push to `main` and keeps a
+# Derives the next semantic version from Conventional Commits on every push to `dev` and keeps a
 # release PR up to date (bumping <Version> in Directory.Build.props and the template's package
 # references via the x-release-please-version markers, plus CHANGELOG.md and
 # .release-please-manifest.json). Merging that PR tags vX.Y.Z, creates the GitHub Release, and the
@@ -9,12 +9,12 @@ name: release-please
 # The publish job lives in THIS workflow, gated on `release_created`: a tag pushed by
 # release-please-action with the default GITHUB_TOKEN does not trigger other workflows.
 #
-# PRs land squash-merged, so the PR TITLE becomes the commit message on `main`: it is the PR title
+# PRs land squash-merged, so the PR TITLE becomes the commit message on `dev`: it is the PR title
 # that decides the next version.
 
 on:
   push:
-    branches: [main]
+    branches: [dev]
   # Manual re-run, e.g. after a failed publish. Idempotent: it refreshes the same release PR.
   workflow_dispatch:
 
@@ -38,7 +38,7 @@ jobs:
       - id: release
         uses: googleapis/release-please-action@v5
         with:
-          target-branch: main
+          target-branch: dev
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
 

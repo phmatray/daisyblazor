@@ -24,7 +24,7 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>icon.png</PackageIcon>
-    <PackageReleaseNotes>https://github.com/phmatray/daisyblazor/blob/main/CHANGELOG.md</PackageReleaseNotes>
+    <PackageReleaseNotes>https://github.com/phmatray/daisyblazor/blob/dev/CHANGELOG.md</PackageReleaseNotes>
     <!-- Checks the package against itself on every pack (and against a baseline once one is set). -->
     <EnablePackageValidation>true</EnablePackageValidation>
     <PackageTags>blazor;tailwind;daisyui;ui;components;razor</PackageTags>
