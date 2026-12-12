@@ -62,7 +62,7 @@ dotnet run --project website   # http://localhost:5000 — builds its CSS with t
 ## Local checks before pushing
 
 ```bash
-dotnet build           # builds everything incl. the docs site and its CSS
-dotnet test            # bUnit component tests
+dotnet run build.cs -- test   # restore, build (incl. the docs site and its CSS) and test
+dotnet run build.cs -- pack   # the four packages into ./artifacts
 ./scripts/pack.sh 0.1.1 # pack locally into ./artifacts
 ```
