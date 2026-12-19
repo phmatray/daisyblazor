@@ -24,7 +24,7 @@
 
   <!-- The build (build.cs, docs/adr/0039) -->
   <ItemGroup>
-    <PackageVersion Include="Isotope.DotNet" Version="0.3.0" />
+    <PackageVersion Include="Isotope.DotNet" Version="0.3.1" />
   </ItemGroup>
 
   <!-- Testing (bUnit + xUnit v3) -->
