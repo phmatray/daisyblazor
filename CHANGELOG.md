@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.0](https://github.com/phmatray/daisyblazor/compare/v0.12.1...v0.13.0) (2026-12-22)
+
+
+### Features
+
+* make the libraries trim- and AOT-compatible, publish symbols, and apply ADRs 0027, 0031, 0040, 0042, 0045 ([#194](https://github.com/phmatray/daisyblazor/issues/194)) ([4fb1821](https://github.com/phmatray/daisyblazor/commit/4fb1821f24a5cc1e7b2b899b6820aa7b580e0bf6))
+
 ## [0.12.1](https://github.com/phmatray/daisyblazor/compare/v0.12.0...v0.12.1) (2026-12-12)
 
 
