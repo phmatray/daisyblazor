@@ -54,15 +54,15 @@
 
     // Labels sit around the ring, so the layout shrinks the ring to leave room for the widest one.
     /// <inheritdoc />
-    protected override object BuildSpec() => new
+    protected override object BuildSpec() => ChartSpec.Of(new
     {
-        Links = Links.Select(l => new { l.Source, l.Target, l.Value }).ToArray(),
+        Links = Links.Select(l => ChartSpec.Of(new { l.Source, l.Target, l.Value })).ToArray(),
         Width = ViewWidth,
         Height = ViewHeight,
         Directed,
         PadAngle,
         LabelWidth = _labelWidth(),
-    };
+    });
 
     private string _format(double value) => string.Format(CultureInfo.CurrentCulture, ValueFormat, value);
 

@@ -50,14 +50,14 @@
     protected override string Kind => "funnel";
 
     /// <inheritdoc />
-    protected override object BuildSpec() => new
+    protected override object BuildSpec() => ChartSpec.Of(new
     {
-        Stages = Data.Select(s => new { s.Label, s.Value }).ToArray(),
+        Stages = Data.Select(s => ChartSpec.Of(new { s.Label, s.Value })).ToArray(),
         Width = ViewWidth,
         Height = ViewHeight,
         Shape = Shape.ToString().ToLowerInvariant(),
         Gap,
-    };
+    });
 
     private string _color(FunnelLayoutStage stage) =>
         ChartPalette.At(stage.Index, (stage.Index < Data.Count ? Data[stage.Index].Color : null) ?? Color);

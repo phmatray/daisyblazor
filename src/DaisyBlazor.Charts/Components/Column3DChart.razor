@@ -96,7 +96,7 @@
             _categories = _points.Select(p => p.Label).ToList();
         }
 
-        return new
+        return ChartSpec.Of(new
         {
             Categories = _categories,
             Series = _series is not null
@@ -107,7 +107,7 @@
             Depth,
             Width = ViewWidth,
             Height = ViewHeight,
-        };
+        });
     }
 
     private double _value(int category, int series)

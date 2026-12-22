@@ -26,7 +26,7 @@ public class ChartsTimeTests : BunitContext
     public void CalendarHeatmap_draws_a_cell_per_day_and_sends_calendar_dates()
     {
         BunitJSModuleInterop module = this.SetupChartModule();
-        JSRuntimeInvocationHandler<CalendarHeatmapLayout> call = module.Setup<CalendarHeatmapLayout>("layout", _ => true);
+        LayoutCall<CalendarHeatmapLayout> call = module.SetupLayout<CalendarHeatmapLayout>("layout", _ => true);
         CalendarHeatmapLayout layout = new(
             [new("2026-01-05", "Mon, Jan 5, 2026", 3, 2, 30, 16, 11), new("2026-01-06", "Tue, Jan 6, 2026", 0, 0, 30, 29, 11)],
             [new(30, "Jan")], [new(21, "Mon")], [2, 4, 6], 8, 11);
@@ -56,7 +56,7 @@ public class ChartsTimeTests : BunitContext
         try
         {
             BunitJSModuleInterop module = this.SetupChartModule();
-            module.Setup<CalendarHeatmapLayout>("layout", _ => true).SetResult(new CalendarHeatmapLayout(
+            module.SetupLayout<CalendarHeatmapLayout>("layout", _ => true).SetResult(new CalendarHeatmapLayout(
                 [new("2026-01-05", "Mon, Jan 5, 2026", 3, 2, 30, 16, 11)], [new(30, "janv.")], [new(21, "lun.")], [2, 4, 6], 8, 11));
 
             IRenderedComponent<CalendarHeatmap> cut = Render<CalendarHeatmap>(ps => ps.Add(p => p.Days, [new CalendarDay(new DateOnly(2026, 1, 5), 3)]));
@@ -79,7 +79,7 @@ public class ChartsTimeTests : BunitContext
         HeatmapLayout layout = new(
             [new(100, "Mon", null, "Mon")], [new(200, "09", null, "09"), new(400, "10", null, "10")],
             [new("Mon", "09", 10, 0, 100, 20, 190, 160), new("Mon", "10", 30, 1, 300, 20, 190, 160)], 10, 30, _plot);
-        module.Setup<HeatmapLayout>("layout", _ => true).SetResult(layout);
+        module.SetupLayout<HeatmapLayout>("layout", _ => true).SetResult(layout);
 
         IRenderedComponent<HeatmapChart> cut = Render<HeatmapChart>(ps => ps
             .Add(p => p.Cells, [new HeatmapCell("Mon", "09", 10), new HeatmapCell("Mon", "10", 30)])
@@ -99,7 +99,7 @@ public class ChartsTimeTests : BunitContext
         RangeAreaLayout layout = new("M40,100L616,120L616,200L40,180Z", "M40,150L616,160",
             [new("Oct 1, 2026", 100, 300, 150, 40, 40, 328), new("Oct 2, 2026", 120, 280, null, 616, 328, 616)],
             [new(40, "Oct"), new(616, "Oct 2")], [new(336, "0"), new(10, "300")], _plot);
-        module.Setup<RangeAreaLayout>("layout", _ => true).SetResult(layout);
+        module.SetupLayout<RangeAreaLayout>("layout", _ => true).SetResult(layout);
 
         IRenderedComponent<RangeAreaChart> cut = Render<RangeAreaChart>(ps => ps
             .Add(p => p.Points, [new RangePoint(new DateTime(2026, 10, 1), 100, 300, 150), new RangePoint(new DateTime(2026, 10, 2), 120, 280)])
@@ -123,7 +123,7 @@ public class ChartsTimeTests : BunitContext
             [new(0, "Billing", "M40,100L616,100L616,200Z", 300, 150, true), new(1, "Search", "M40,200L616,200L616,300Z", 300, 250, false)],
             [new("W1", 40, 328, [10, 30]), new("W2", 328, 616, [20, 0])],
             [new(40, "W1"), new(616, "W2")], [], _plot);
-        module.Setup<StreamLayout>("layout", _ => true).SetResult(layout);
+        module.SetupLayout<StreamLayout>("layout", _ => true).SetResult(layout);
 
         IRenderedComponent<StreamChart> cut = Render<StreamChart>(ps => ps
             .Add(p => p.Series, [new ChartSeries("Billing", [10, 20]), new ChartSeries("Search", [30, double.NaN])])
@@ -149,7 +149,7 @@ public class ChartsTimeTests : BunitContext
         CandlestickLayout layout = new(
             [new("Oct 1, 2026 09:00", 40, 70, 30, 55, true, 300, 20, 200, 120, 40, 260)],
             [new(300, "09:00")], [], _plot);
-        module.Setup<CandlestickLayout>("layout", _ => true).SetResult(layout);
+        module.SetupLayout<CandlestickLayout>("layout", _ => true).SetResult(layout);
 
         IRenderedComponent<CandlestickChart> cut = Render<CandlestickChart>(ps => ps
             .Add(p => p.Candles, [new Candle(new DateTime(2026, 10, 1, 9, 0, 0), 40, 70, 30, 55)])
@@ -166,7 +166,7 @@ public class ChartsTimeTests : BunitContext
     public void CandlestickChart_without_indicators_or_volume_sends_the_plain_spec()
     {
         BunitJSModuleInterop module = this.SetupChartModule();
-        module.Setup<CandlestickLayout>("layout", _ => true);
+        module.SetupLayout<CandlestickLayout>("layout", _ => true);
 
         Render<CandlestickChart>(ps => ps
             .Add(p => p.Candles, [new Candle(new DateTime(2026, 10, 1, 9, 0, 0), 40, 70, 30, 55) { Volume = 1200 }]));
@@ -194,7 +194,7 @@ public class ChartsTimeTests : BunitContext
                 new("volume", 274, 336, [new(336, "0", 0)], [], [new(290, 280, 20, 56, true, 1200)]),
             ],
         };
-        module.Setup<CandlestickLayout>("layout", _ => true).SetResult(layout);
+        module.SetupLayout<CandlestickLayout>("layout", _ => true).SetResult(layout);
 
         IRenderedComponent<CandlestickChart> cut = Render<CandlestickChart>(ps => ps
             .Add(p => p.Candles, [new Candle(new DateTime(2026, 10, 1, 9, 0, 0), 40, 70, 30, 55) { Volume = 1200 }])
@@ -239,7 +239,7 @@ public class ChartsTimeTests : BunitContext
             ],
             Panels = [new("macd", 214, 260, [new(250, "0", 0)], [237], [])],
         };
-        module.Setup<CandlestickLayout>("layout", _ => true).SetResult(layout);
+        module.SetupLayout<CandlestickLayout>("layout", _ => true).SetResult(layout);
 
         IRenderedComponent<CandlestickChart> cut = Render<CandlestickChart>(ps => ps
             .Add(p => p.Candles, [new Candle(new DateTime(2026, 10, 1, 9, 0, 0), 40, 70, 30, 55)])
@@ -263,7 +263,7 @@ public class ChartsTimeTests : BunitContext
             PriceLine = "M290,150L310,140",
             PriceArea = "M290,150L310,140L310,336L290,336Z",
         };
-        module.Setup<CandlestickLayout>("layout", _ => true).SetResult(layout);
+        module.SetupLayout<CandlestickLayout>("layout", _ => true).SetResult(layout);
 
         IRenderedComponent<CandlestickChart> cut = Render<CandlestickChart>(ps => ps
             .Add(p => p.Candles, [new Candle(new DateTime(2026, 10, 1, 9, 0, 0), 40, 70, 30, 55)])
@@ -291,7 +291,7 @@ public class ChartsTimeTests : BunitContext
         CandlestickLayout layout = new(
             [new("Oct 1, 2026 09:00", 40, 70, 30, 55, true, 300, 36, 200, 120, 40, 260)],
             [new(300, "09:00")], [], _plot);
-        module.Setup<CandlestickLayout>("layout", _ => true).SetResult(layout);
+        module.SetupLayout<CandlestickLayout>("layout", _ => true).SetResult(layout);
 
         IRenderedComponent<CandlestickChart> cut = Render<CandlestickChart>(ps => ps
             .Add(p => p.Candles, [new Candle(new DateTime(2026, 10, 1, 9, 0, 0), 40, 70, 30, 55) { Volume = 1200 }])
@@ -316,7 +316,7 @@ public class ChartsTimeTests : BunitContext
         {
             Indicators = [new(0, "pricechannel", -1, "M290,150L310,140", "", "M290,100L310,90", "M290,200L310,190", "M290,100L310,90L310,190L290,200Z", [], [50])],
         };
-        module.Setup<CandlestickLayout>("layout", _ => true).SetResult(layout);
+        module.SetupLayout<CandlestickLayout>("layout", _ => true).SetResult(layout);
 
         IRenderedComponent<CandlestickChart> cut = Render<CandlestickChart>(ps => ps
             .Add(p => p.Candles, [new Candle(new DateTime(2026, 10, 1, 9, 0, 0), 40, 70, 30, 55)])
@@ -339,7 +339,7 @@ public class ChartsTimeTests : BunitContext
                 new(false, "Launch", "Launch", -1, true, "Oct 20, 2026", "Oct 20, 2026", null, 500, 502, 100, 30),
             ],
             ["Plan"], new AxisTick(250, "Oct 8, 2026"), [new(100, "Oct 1")], _plot);
-        module.Setup<GanttLayout>("layout", _ => true).SetResult(layout);
+        module.SetupLayout<GanttLayout>("layout", _ => true).SetResult(layout);
 
         IRenderedComponent<GanttChart> cut = Render<GanttChart>(ps => ps
             .Add(p => p.Tasks, [new GanttTask("Design", new DateTime(2026, 10, 1), new DateTime(2026, 10, 10), "Plan", 0.5), new GanttTask("Launch", new DateTime(2026, 10, 20))])
@@ -371,7 +371,7 @@ public class ChartsTimeTests : BunitContext
                     new(false, "LH 1", "A1", 1, false, "x", "x", null, 300, 400, 20, 30, "red", Index: 1),
                 ],
                 ["AF", "LH"], null, [new(100, "Oct 5", new DateTime(2026, 10, 5, 0, 0, 0, DateTimeKind.Utc).Subtract(DateTime.UnixEpoch).TotalMilliseconds)], _plot);
-            module.Setup<GanttLayout>("layout", _ => true).SetResult(layout);
+            module.SetupLayout<GanttLayout>("layout", _ => true).SetResult(layout);
 
             IRenderedComponent<GanttChart> cut = Render<GanttChart>(ps => ps
                 .Add(p => p.Tasks,
@@ -410,7 +410,7 @@ public class ChartsTimeTests : BunitContext
                 new(1, "Pro", "Pro", "M80,200C200,200,200,100,320,100", [new("Q1", 2, 20, 80, 200), new("Q2", 1, 50, 320, 100)], new(80, 200), null),
             ],
             [new(80, "Q1"), new(320, "Q2")], 2, _plot);
-        module.Setup<BumpLayout>("layout", _ => true).SetResult(layout);
+        module.SetupLayout<BumpLayout>("layout", _ => true).SetResult(layout);
 
         IRenderedComponent<BumpChart> cut = Render<BumpChart>(ps => ps
             .Add(p => p.Series, [new ChartSeries("Starter", [40, 30]), new ChartSeries("Pro", [20, 50])])
@@ -427,8 +427,8 @@ public class ChartsTimeTests : BunitContext
     public void Time_charts_with_no_data_still_ask_for_a_layout_and_draw_an_empty_chart()
     {
         BunitJSModuleInterop module = this.SetupChartModule();
-        module.Setup<GanttLayout>("layout", _ => true).SetResult(new GanttLayout([], [], null, [], new PlotArea(0, 0, 0, 0)));
-        module.Setup<CalendarHeatmapLayout>("layout", _ => true).SetResult(new CalendarHeatmapLayout([], [], [], [], 0, 0));
+        module.SetupLayout<GanttLayout>("layout", i => (string?)i.Arguments[0] == "gantt").SetResult(new GanttLayout([], [], null, [], new PlotArea(0, 0, 0, 0)));
+        module.SetupLayout<CalendarHeatmapLayout>("layout", i => (string?)i.Arguments[0] == "calendar-heatmap").SetResult(new CalendarHeatmapLayout([], [], [], [], 0, 0));
 
         IRenderedComponent<GanttChart> gantt = Render<GanttChart>();
         IRenderedComponent<CalendarHeatmap> calendar = Render<CalendarHeatmap>();
@@ -444,7 +444,7 @@ public class ChartsTimeTests : BunitContext
     public void RangeAreaChart_sends_step()
     {
         BunitJSModuleInterop module = this.SetupChartModule();
-        module.Setup<RangeAreaLayout>("layout", _ => true).SetResult(new RangeAreaLayout("", "", [], [], [], _plot));
+        module.SetupLayout<RangeAreaLayout>("layout", _ => true).SetResult(new RangeAreaLayout("", "", [], [], [], _plot));
 
         Render<RangeAreaChart>(ps => ps
             .Add(p => p.Points, [new RangePoint("Mon", 1, 3), new RangePoint("Tue", 2, 4)])
@@ -460,7 +460,7 @@ public class ChartsTimeTests : BunitContext
         HeatmapLayout layout = new(
             [new(100, "Mon", null, "Mon")], [new(200, "09", null, "09"), new(400, "10", null, "10")],
             [new("Mon", "09", 10, 0, 100, 20, 190, 160), new("Mon", "10", 30, 1, 300, 20, 190, 160)], 10, 30, _plot, [20]);
-        module.Setup<HeatmapLayout>("layout", _ => true).SetResult(layout);
+        module.SetupLayout<HeatmapLayout>("layout", _ => true).SetResult(layout);
 
         IRenderedComponent<HeatmapChart> cut = Render<HeatmapChart>(ps => ps
             .Add(p => p.Cells, [new HeatmapCell("Mon", "09", 10), new HeatmapCell("Mon", "10", 30)])
@@ -481,7 +481,7 @@ public class ChartsTimeTests : BunitContext
             [new(100, "A", null, "A")], [new(200, "c0", null, "c0"), new(400, "c1", null, "c1")],
             [new("A", "c0", 0.001, 0, 100, 20, 190, 160), new("A", "c1", 0.005, 1, 300, 20, 190, 160)], 0.001, 0.005, _plot,
             [0.002, 0.003, 0.004]);
-        module.Setup<HeatmapLayout>("layout", _ => true).SetResult(small);
+        module.SetupLayout<HeatmapLayout>("layout", _ => true).SetResult(small);
 
         IRenderedComponent<HeatmapChart> cut = Render<HeatmapChart>(ps => ps
             .Add(p => p.Cells, [new HeatmapCell("A", "c0", 0.001), new HeatmapCell("A", "c1", 0.005)])
@@ -498,7 +498,7 @@ public class ChartsTimeTests : BunitContext
         BunitJSModuleInterop module = this.SetupChartModule();
         HeatmapLayout flat = new(
             [new(100, "A", null, "A")], [new(200, "c0", null, "c0")], [new("A", "c0", 5, 1, 100, 20, 190, 160)], 5, 5, _plot, []);
-        module.Setup<HeatmapLayout>("layout", _ => true).SetResult(flat);
+        module.SetupLayout<HeatmapLayout>("layout", _ => true).SetResult(flat);
 
         IRenderedComponent<HeatmapChart> cut = Render<HeatmapChart>(ps => ps
             .Add(p => p.Cells, [new HeatmapCell("A", "c0", 5)])
@@ -517,7 +517,7 @@ public class ChartsTimeTests : BunitContext
         {
             PriceLine = "M290,150L310,140",
         };
-        module.Setup<CandlestickLayout>("layout", _ => true).SetResult(layout);
+        module.SetupLayout<CandlestickLayout>("layout", _ => true).SetResult(layout);
 
         IRenderedComponent<CandlestickChart> cut = Render<CandlestickChart>(ps => ps
             .Add(p => p.Candles, [new Candle(new DateTime(2026, 10, 1, 9, 0, 0), 40, 70, 30, 55)])

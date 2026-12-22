@@ -71,20 +71,20 @@
 
     // The formatted values travel with the data so the layout can leave room for them.
     /// <inheritdoc />
-    protected override object BuildSpec() => new
+    protected override object BuildSpec() => ChartSpec.Of(new
     {
-        Items = Items.Select(i => new
+        Items = Items.Select(i => ChartSpec.Of(new
         {
             i.Label,
             i.Start,
             i.End,
             StartText = _format(i.Start),
             EndText = _format(i.End),
-        }).ToArray(),
+        })).ToArray(),
         Width = ViewWidth,
         Height = ViewHeight,
         ShowValues,
-    };
+    });
 
     private string _endColor => ChartPalette.At(0, EndColor);
 

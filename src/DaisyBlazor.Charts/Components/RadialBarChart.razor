@@ -50,13 +50,13 @@
     protected override string Kind => "radial-bar";
 
     /// <inheritdoc />
-    protected override object BuildSpec() => new
+    protected override object BuildSpec() => ChartSpec.Of(new
     {
-        Items = Data.Select(i => new { i.Label, i.Value }).ToArray(),
+        Items = Data.Select(i => ChartSpec.Of(new { i.Label, i.Value })).ToArray(),
         Max,
         Width = ViewWidth,
         Height = ViewHeight,
-    };
+    });
 
     private string _format(double value) => string.Format(CultureInfo.CurrentCulture, ValueFormat, value);
 

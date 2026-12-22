@@ -58,12 +58,12 @@
     protected override string Kind => "marimekko";
 
     /// <inheritdoc />
-    protected override object BuildSpec() => new
+    protected override object BuildSpec() => ChartSpec.Of(new
     {
-        Cells = Cells.Select(c => new { c.Column, c.Segment, c.Value }).ToArray(),
+        Cells = Cells.Select(c => ChartSpec.Of(new { c.Column, c.Segment, c.Value })).ToArray(),
         Width = ViewWidth,
         Height = ViewHeight,
-    };
+    });
 
     private string _format(double value) => string.Format(CultureInfo.CurrentCulture, ValueFormat, value);
 

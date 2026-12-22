@@ -68,7 +68,7 @@ public class LibraryChartsFixTests : BunitContext
     public void Measured_charts_keep_their_CSS_height_while_loading()
     {
         BunitJSModuleInterop module = this.SetupChartModule();
-        JSRuntimeInvocationHandler<LineLayout> observe = module.Setup<LineLayout>("observe", _ => true);
+        LayoutCall<LineLayout> observe = module.SetupLayout<LineLayout>("observe", _ => true);
         IRenderedComponent<LineChart> cut = Render<LineChart>(ps => ps
             .Add(p => p.Series, One(1, 2))
             .Add(p => p.Height, "11rem"));
@@ -84,11 +84,11 @@ public class LibraryChartsFixTests : BunitContext
     public void Measured_charts_redraw_on_resize_and_update_on_new_data()
     {
         BunitJSModuleInterop module = JSInterop.SetupCharts();
-        module.Setup<LineLayout>("update", _ => true).SetResult(ChartFakes.Line with { Width = 500 });
+        module.SetupLayout<LineLayout>("update", _ => true).SetResult(ChartFakes.Line with { Width = 500 });
         IRenderedComponent<LineChart> cut = Render<LineChart>(ps => ps.Add(p => p.Series, One(1, 2)));
 
         // The module calls back after a resize.
-        cut.InvokeAsync(() => cut.Instance.OnMeasuredLayout(ChartFakes.Line with { Width = 320, Height = 200 }));
+        cut.InvokeAsync(() => cut.Instance.OnMeasuredLayout(ChartFakes.Json(ChartFakes.Line with { Width = 320, Height = 200 })));
         cut.WaitForAssertion(() => cut.Find("svg").GetAttribute("viewBox").ShouldBe("0 0 320 200"));
 
         // New inputs go through update() on the observed box, not a second observer.

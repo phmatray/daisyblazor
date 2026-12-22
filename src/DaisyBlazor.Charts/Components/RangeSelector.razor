@@ -164,11 +164,11 @@
     protected override (double Width, double Height) ServerSize => (800, 80);
 
     /// <inheritdoc />
-    protected override object BuildSpec() => new
+    protected override object BuildSpec() => ChartSpec.Of(new
     {
-        Points = Points.Select(p => new { p.Time, p.Value }).ToArray(),
+        Points = Points.Select(p => ChartSpec.Of(new { p.Time, p.Value })).ToArray(),
         Smooth,
-    };
+    });
 
     /// <inheritdoc />
     protected override void OnParametersSet()

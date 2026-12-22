@@ -67,20 +67,20 @@
         : null;
 
     /// <inheritdoc />
-    protected override object BuildSpec() => new
+    protected override object BuildSpec() => ChartSpec.Of(new
     {
-        Rows = Items.Select(i => new
+        Rows = Items.Select(i => ChartSpec.Of(new
         {
             i.Label,
             i.Value,
             i.Target,
             Ranges = (i.Ranges ?? []).Where(double.IsFinite).ToArray(),
-        }).ToArray(),
+        })).ToArray(),
         Width = ViewWidth,
         Height = ViewHeight,
         Vertical = !Horizontal,
         SharedAxis,
-    };
+    });
 
     private string _barColor => ChartPalette.At(0, BarColor);
 

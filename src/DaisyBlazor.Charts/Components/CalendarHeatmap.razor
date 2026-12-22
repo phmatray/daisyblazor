@@ -81,9 +81,9 @@
 
     // DateOnly travels as "yyyy-MM-dd", a calendar date with no time zone.
     /// <inheritdoc />
-    protected override object BuildSpec() => new
+    protected override object BuildSpec() => ChartSpec.Of(new
     {
-        Days = Days.Select(d => new { d.Date, d.Value }).ToArray(),
+        Days = Days.Select(d => ChartSpec.Of(new { d.Date, d.Value })).ToArray(),
         From,
         To,
         WeekStart = (int)FirstDayOfWeek,
@@ -93,7 +93,7 @@
         // Month and weekday names in the current culture (AbbreviatedMonthNames has a 13th, empty slot).
         MonthNames = CultureInfo.CurrentCulture.DateTimeFormat.AbbreviatedMonthNames[..12],
         DayNames = CultureInfo.CurrentCulture.DateTimeFormat.AbbreviatedDayNames,
-    };
+    });
 
     // A cell's date in the current culture's long date pattern.
     private static string _day(CalendarHeatmapCell cell) =>

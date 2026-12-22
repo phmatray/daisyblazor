@@ -104,9 +104,9 @@
 
     /// <inheritdoc />
     protected override object BuildSpec() => Mode == ContourMode.Value
-        ? new
+        ? ChartSpec.Of(new
         {
-            Points = Points.Where(p => double.IsFinite(p.X) && double.IsFinite(p.Y) && p.Value is { } v && double.IsFinite(v)).Select(p => new { p.X, p.Y, p.Value }).ToArray(),
+            Points = Points.Where(p => double.IsFinite(p.X) && double.IsFinite(p.Y) && p.Value is { } v && double.IsFinite(v)).Select(p => ChartSpec.Of(new { p.X, p.Y, p.Value })).ToArray(),
             Width = ViewWidth,
             Height = ViewHeight,
             XTitle,
@@ -115,10 +115,10 @@
             ShowPoints,
             Mode = "value",
             ShowLines,
-        }
-        : new
+        })
+        : ChartSpec.Of(new
     {
-        Points = Points.Where(p => double.IsFinite(p.X) && double.IsFinite(p.Y)).Select(p => new { p.X, p.Y }).ToArray(),
+        Points = Points.Where(p => double.IsFinite(p.X) && double.IsFinite(p.Y)).Select(p => ChartSpec.Of(new { p.X, p.Y })).ToArray(),
         Width = ViewWidth,
         Height = ViewHeight,
         XTitle,
@@ -126,7 +126,7 @@
         Bandwidth,
         Thresholds = Levels,
         ShowPoints,
-    };
+    });
 
     private string _format(double value) => string.Format(CultureInfo.CurrentCulture, ValueFormat, value);
 

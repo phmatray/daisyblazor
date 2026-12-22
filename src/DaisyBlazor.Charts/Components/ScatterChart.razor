@@ -194,13 +194,13 @@
 
     // Non-finite numbers cannot be serialized, so they are dropped here; the view drops the rest.
     /// <inheritdoc />
-    protected override object BuildSpec() => WithTrendline(new
+    protected override object BuildSpec() => WithTrendline(ChartSpec.Of(new
     {
         // High density sends only what it counts, to keep large requests small.
         Points = HighDensity
-            ? (object)Points.Where(p => double.IsFinite(p.X) && double.IsFinite(p.Y)).Select(p => new { p.X, p.Y, p.Series }).ToArray()
+            ? (object)Points.Where(p => double.IsFinite(p.X) && double.IsFinite(p.Y)).Select(p => ChartSpec.Of(new { p.X, p.Y, p.Series })).ToArray()
             : Points.Where(p => double.IsFinite(p.X) && double.IsFinite(p.Y))
-                .Select(p => new { p.X, p.Y, Size = _finite(p.Size), p.Series, p.Label, XError = _finite(p.XError), YError = _finite(p.YError) })
+                .Select(p => ChartSpec.Of(new { p.X, p.Y, Size = _finite(p.Size), p.Series, p.Label, XError = _finite(p.XError), YError = _finite(p.YError) }))
                 .ToArray(),
         Width = ViewWidth,
         Height = ViewHeight,
@@ -217,11 +217,11 @@
         HighDensity,
         CellSize,
         Stacked,
-        References = _references.Select(r => new { r.Value, r.Label }).ToArray(),
-        Bands = _bands.Select(b => new { b.From, b.To, b.Label }).ToArray(),
-        XReferences = _xReferences.Select(r => new { r.Value, r.Label }).ToArray(),
-        XBands = _xBands.Select(b => new { b.From, b.To, b.Label }).ToArray(),
-    }, Trendline, TrendlineOrder, TrendlinePeriod);
+        References = _references.Select(r => ChartSpec.Of(new { r.Value, r.Label })).ToArray(),
+        Bands = _bands.Select(b => ChartSpec.Of(new { b.From, b.To, b.Label })).ToArray(),
+        XReferences = _xReferences.Select(r => ChartSpec.Of(new { r.Value, r.Label })).ToArray(),
+        XBands = _xBands.Select(b => ChartSpec.Of(new { b.From, b.To, b.Label })).ToArray(),
+    }), Trendline, TrendlineOrder, TrendlinePeriod);
 
     private IReadOnlyList<ChartReference> _references => References ?? [];
 

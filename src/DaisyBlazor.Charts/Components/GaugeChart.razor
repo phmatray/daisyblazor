@@ -81,12 +81,12 @@
     protected override string Kind => "gauge";
 
     /// <inheritdoc />
-    protected override object BuildSpec() => new
+    protected override object BuildSpec() => ChartSpec.Of(new
     {
         Min,
         Max,
         Value,
-        Bands = (Bands ?? []).Select(b => new { b.From, b.To }).ToArray(),
+        Bands = (Bands ?? []).Select(b => ChartSpec.Of(new { b.From, b.To })).ToArray(),
         Marker,
         StartAngle,
         EndAngle,
@@ -94,7 +94,7 @@
         TickText = _tickText(),
         Width = ViewWidth,
         Height = ViewHeight,
-    };
+    });
 
     private string _format(double value) => string.Format(CultureInfo.CurrentCulture, ValueFormat, value);
 

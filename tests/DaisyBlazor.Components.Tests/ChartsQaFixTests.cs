@@ -14,10 +14,10 @@ public class ChartsQaFixTests : BunitContext
 
     private static readonly JsonSerializerOptions _json = new(JsonSerializerDefaults.Web);
 
-    private (BunitJSModuleInterop Module, JSRuntimeInvocationHandler<TLayout> Call) Setup<TLayout>()
+    private (BunitJSModuleInterop Module, LayoutCall<TLayout> Call) Setup<TLayout>()
     {
         BunitJSModuleInterop module = this.SetupChartModule();
-        return (module, module.Setup<TLayout>("layout", _ => true));
+        return (module, module.SetupLayout<TLayout>("layout", _ => true));
     }
 
     private static string Spec(BunitJSModuleInterop module) =>
@@ -39,7 +39,7 @@ public class ChartsQaFixTests : BunitContext
     [Fact]
     public void Polar_without_dots_still_titles_every_point()
     {
-        (_, JSRuntimeInvocationHandler<PolarLayout> call) = Setup<PolarLayout>();
+        (_, LayoutCall<PolarLayout> call) = Setup<PolarLayout>();
         IRenderedComponent<PolarChart> cut = Render<PolarChart>(ps => ps
             .Add(p => p.Series, [new PolarSeries("p95", [new(0, 120), new(12, 180)])])
             .Add(p => p.AngleMax, 24).Add(p => p.ShowPoints, false).Add(p => p.Mode, PolarChartMode.Area));
@@ -55,7 +55,7 @@ public class ChartsQaFixTests : BunitContext
     [Fact]
     public void Contour_bands_are_clipped_to_the_plot()
     {
-        (_, JSRuntimeInvocationHandler<ContourLayout> call) = Setup<ContourLayout>();
+        (_, LayoutCall<ContourLayout> call) = Setup<ContourLayout>();
         IRenderedComponent<ContourChart> cut = Render<ContourChart>(ps => ps.Add(p => p.Points, [new ScatterPoint(1, 2), new ScatterPoint(2, 3)]));
         call.SetResult(new ContourLayout(new PlotArea(40, 26, 624, 318), [], [], [new(0.001, "M-12,0L5,300Z")], []));
 
@@ -110,7 +110,7 @@ public class ChartsQaFixTests : BunitContext
     [Fact]
     public void Choropleth_hatches_features_without_data_and_its_legend_matches()
     {
-        (BunitJSModuleInterop module, JSRuntimeInvocationHandler<ChoroplethLayout> call) = Setup<ChoroplethLayout>();
+        (BunitJSModuleInterop module, LayoutCall<ChoroplethLayout> call) = Setup<ChoroplethLayout>();
         using JsonDocument doc = JsonDocument.Parse(Geo);
         IRenderedComponent<ChoroplethMap> cut = Render<ChoroplethMap>(ps => ps.Add(p => p.Features, doc.RootElement));
 

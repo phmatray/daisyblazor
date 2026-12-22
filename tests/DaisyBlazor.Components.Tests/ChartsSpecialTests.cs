@@ -16,10 +16,10 @@ public class ChartsSpecialTests : BunitContext
 
     private static readonly JsonSerializerOptions _json = new(JsonSerializerDefaults.Web);
 
-    private (BunitJSModuleInterop Module, JSRuntimeInvocationHandler<TLayout> Call) Setup<TLayout>()
+    private (BunitJSModuleInterop Module, LayoutCall<TLayout> Call) Setup<TLayout>()
     {
         BunitJSModuleInterop module = this.SetupChartModule();
-        return (module, module.Setup<TLayout>("layout", _ => true));
+        return (module, module.SetupLayout<TLayout>("layout", _ => true));
     }
 
     private static (string Kind, string Spec) Sent(BunitJSModuleInterop module)
@@ -33,7 +33,7 @@ public class ChartsSpecialTests : BunitContext
     [Fact]
     public void Smith_sends_normalized_impedances_and_draws_markers_with_gamma()
     {
-        (BunitJSModuleInterop module, JSRuntimeInvocationHandler<SmithLayout> call) = Setup<SmithLayout>();
+        (BunitJSModuleInterop module, LayoutCall<SmithLayout> call) = Setup<SmithLayout>();
         SmithSeries[] series = [new("Antenna", [new(1, 0, "2.40 GHz"), new(1, 1, "2.45 GHz")])];
 
         IRenderedComponent<SmithChart> cut = Render<SmithChart>(ps => ps.Add(p => p.Series, series).Add(p => p.Mode, SmithChartMode.Admittance));
@@ -62,7 +62,7 @@ public class ChartsSpecialTests : BunitContext
     [Fact]
     public void Smith_without_series_draws_the_grid_only()
     {
-        (BunitJSModuleInterop module, JSRuntimeInvocationHandler<SmithLayout> call) = Setup<SmithLayout>();
+        (BunitJSModuleInterop module, LayoutCall<SmithLayout> call) = Setup<SmithLayout>();
         IRenderedComponent<SmithChart> cut = Render<SmithChart>();
 
         Sent(module).Spec.ShouldContain("\"series\":[]");
@@ -76,7 +76,7 @@ public class ChartsSpecialTests : BunitContext
     [Fact]
     public void Column3d_sends_series_and_shades_each_face_from_the_series_colour()
     {
-        (BunitJSModuleInterop module, JSRuntimeInvocationHandler<Column3DLayout> call) = Setup<Column3DLayout>();
+        (BunitJSModuleInterop module, LayoutCall<Column3DLayout> call) = Setup<Column3DLayout>();
         ChartSeries[] series = [new("Free", [120, 140]), new("Pro", [40, 55], "var(--color-accent)")];
 
         IRenderedComponent<Column3DChart> cut = Render<Column3DChart>(ps => ps
@@ -110,7 +110,7 @@ public class ChartsSpecialTests : BunitContext
     [Fact]
     public void Column3d_with_no_data_draws_no_column()
     {
-        (BunitJSModuleInterop module, JSRuntimeInvocationHandler<Column3DLayout> call) = Setup<Column3DLayout>();
+        (BunitJSModuleInterop module, LayoutCall<Column3DLayout> call) = Setup<Column3DLayout>();
         IRenderedComponent<Column3DChart> cut = Render<Column3DChart>(ps => ps.Add(p => p.Horizontal, true));
 
         Sent(module).Spec.ShouldContain("\"horizontal\":true");
@@ -132,7 +132,7 @@ public class ChartsSpecialTests : BunitContext
     [Fact]
     public void Choropleth_sends_only_keys_names_and_geometry()
     {
-        (BunitJSModuleInterop module, JSRuntimeInvocationHandler<ChoroplethLayout> call) = Setup<ChoroplethLayout>();
+        (BunitJSModuleInterop module, LayoutCall<ChoroplethLayout> call) = Setup<ChoroplethLayout>();
         using JsonDocument doc = JsonDocument.Parse(Geo);
 
         IRenderedComponent<ChoroplethMap> cut = Render<ChoroplethMap>(ps => ps
@@ -164,7 +164,7 @@ public class ChartsSpecialTests : BunitContext
     [Fact]
     public void Choropleth_keys_by_the_feature_id_by_default_and_reextracts_only_for_new_geojson()
     {
-        (BunitJSModuleInterop module, JSRuntimeInvocationHandler<ChoroplethLayout> call) = Setup<ChoroplethLayout>();
+        (BunitJSModuleInterop module, LayoutCall<ChoroplethLayout> call) = Setup<ChoroplethLayout>();
         using JsonDocument doc = JsonDocument.Parse(Geo);
 
         IRenderedComponent<ChoroplethMap> cut = Render<ChoroplethMap>(ps => ps.Add(p => p.Features, doc.RootElement));
@@ -195,7 +195,7 @@ public class ChartsSpecialTests : BunitContext
     [Fact]
     public void Choropleth_builds_no_spec_when_its_inputs_are_the_same_references()
     {
-        (BunitJSModuleInterop module, JSRuntimeInvocationHandler<ChoroplethLayout> call) = Setup<ChoroplethLayout>();
+        (BunitJSModuleInterop module, LayoutCall<ChoroplethLayout> call) = Setup<ChoroplethLayout>();
         using JsonDocument doc = JsonDocument.Parse(Geo);
         Dictionary<string, double> values = new() { ["250"] = 3 };
 
@@ -220,7 +220,7 @@ public class ChartsSpecialTests : BunitContext
     [Fact]
     public void Choropleth_without_features_draws_the_globe_and_no_legend()
     {
-        (BunitJSModuleInterop module, JSRuntimeInvocationHandler<ChoroplethLayout> call) = Setup<ChoroplethLayout>();
+        (BunitJSModuleInterop module, LayoutCall<ChoroplethLayout> call) = Setup<ChoroplethLayout>();
         IRenderedComponent<ChoroplethMap> cut = Render<ChoroplethMap>();
 
         Sent(module).Spec.ShouldContain("\"features\":[]");
@@ -233,7 +233,7 @@ public class ChartsSpecialTests : BunitContext
     [Fact]
     public void Polar_sends_angles_radii_and_formatted_spokes_and_draws_markers_with_tooltips()
     {
-        (BunitJSModuleInterop module, JSRuntimeInvocationHandler<PolarLayout> call) = Setup<PolarLayout>();
+        (BunitJSModuleInterop module, LayoutCall<PolarLayout> call) = Setup<PolarLayout>();
         PolarSeries[] series =
         [
             new("p95 latency", [new(0, 120), new(12, 180, "Peak")]),
@@ -273,7 +273,7 @@ public class ChartsSpecialTests : BunitContext
     [Fact]
     public void Polar_marker_mode_draws_no_path()
     {
-        (BunitJSModuleInterop module, JSRuntimeInvocationHandler<PolarLayout> call) = Setup<PolarLayout>();
+        (BunitJSModuleInterop module, LayoutCall<PolarLayout> call) = Setup<PolarLayout>();
         IRenderedComponent<PolarChart> cut = Render<PolarChart>(ps => ps
             .Add(p => p.Series, [new PolarSeries("Regions", [new(45, 3), new(90, double.NaN)])])
             .Add(p => p.Mode, PolarChartMode.Marker));
@@ -291,7 +291,7 @@ public class ChartsSpecialTests : BunitContext
     [Fact]
     public void Polar_stacked_sends_the_flags_and_adds_the_total_and_share_to_tooltips()
     {
-        (BunitJSModuleInterop module, JSRuntimeInvocationHandler<PolarLayout> call) = Setup<PolarLayout>();
+        (BunitJSModuleInterop module, LayoutCall<PolarLayout> call) = Setup<PolarLayout>();
         PolarSeries[] series =
         [
             new("Free", [new(0, 30), new(90, 10)]),
@@ -315,7 +315,7 @@ public class ChartsSpecialTests : BunitContext
     [Fact]
     public void Polar_unstacked_sends_no_stack_flags()
     {
-        (BunitJSModuleInterop module, JSRuntimeInvocationHandler<PolarLayout> _) = Setup<PolarLayout>();
+        (BunitJSModuleInterop module, LayoutCall<PolarLayout> _) = Setup<PolarLayout>();
         Render<PolarChart>(ps => ps.Add(p => p.Series, [new PolarSeries("Free", [new(0, 30)])]));
 
         string spec = Sent(module).Spec;
@@ -378,7 +378,7 @@ public class ChartsSpecialTests : BunitContext
     [Fact]
     public void Shape_sends_rings_and_colours_shapes_by_group()
     {
-        (BunitJSModuleInterop module, JSRuntimeInvocationHandler<ShapeLayout> call) = Setup<ShapeLayout>();
+        (BunitJSModuleInterop module, LayoutCall<ShapeLayout> call) = Setup<ShapeLayout>();
         ShapePoint[] rack = [new(0, 0), new(2, 0), new(2, 1), new(0, 1)];
         ChartShape[] shapes =
         [
@@ -429,7 +429,7 @@ public class ChartsSpecialTests : BunitContext
     [Fact]
     public void Shape_without_shapes_draws_axes_only()
     {
-        (BunitJSModuleInterop module, JSRuntimeInvocationHandler<ShapeLayout> call) = Setup<ShapeLayout>();
+        (BunitJSModuleInterop module, LayoutCall<ShapeLayout> call) = Setup<ShapeLayout>();
         IRenderedComponent<ShapeChart> cut = Render<ShapeChart>();
 
         Sent(module).Spec.ShouldContain("\"shapes\":[]");

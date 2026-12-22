@@ -79,7 +79,7 @@
     protected override string Kind => "circle-packing";
 
     /// <inheritdoc />
-    protected override object BuildSpec() => new { Root, Width = ViewWidth, Height = ViewHeight, Padding };
+    protected override object BuildSpec() => ChartSpec.Of(new { Root, Width = ViewWidth, Height = ViewHeight, Padding });
 
     private string _format(double value) => string.Format(CultureInfo.CurrentCulture, ValueFormat, value);
 

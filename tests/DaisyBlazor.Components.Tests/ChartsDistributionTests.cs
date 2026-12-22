@@ -24,10 +24,10 @@ public class ChartsDistributionTests : BunitContext
 
     private BunitJSModuleInterop _module = null!;
 
-    private JSRuntimeInvocationHandler<TLayout> Setup<TLayout>()
+    private LayoutCall<TLayout> Setup<TLayout>()
     {
         _module = this.SetupChartModule();
-        return _module.Setup<TLayout>("layout", _ => true);
+        return _module.SetupLayout<TLayout>("layout", _ => true);
     }
 
     private string Spec(string kind)
@@ -40,7 +40,7 @@ public class ChartsDistributionTests : BunitContext
     [Fact]
     public void Scatter_draws_a_dot_and_a_hover_cell_per_point()
     {
-        JSRuntimeInvocationHandler<ScatterLayout> call = Setup<ScatterLayout>();
+        LayoutCall<ScatterLayout> call = Setup<ScatterLayout>();
         ScatterPoint[] points = [new(1, 2, Series: "Pro", Label: "Larkspur"), new(3, 4, Series: "Starter"), new(double.NaN, 1)];
 
         IRenderedComponent<ScatterChart> cut = Render<ScatterChart>(ps => ps
@@ -68,7 +68,7 @@ public class ChartsDistributionTests : BunitContext
     [Fact]
     public void Scatter_draws_series_lines_and_trend_lines_with_their_equation()
     {
-        JSRuntimeInvocationHandler<ScatterLayout> call = Setup<ScatterLayout>();
+        LayoutCall<ScatterLayout> call = Setup<ScatterLayout>();
         IRenderedComponent<ScatterChart> cut = Render<ScatterChart>(ps => ps
             .Add(p => p.Points, [new ScatterPoint(1, 2, Series: "Pro"), new ScatterPoint(3, 5, Series: "Pro")])
             .Add(p => p.ShowLine, true).Add(p => p.Trendline, ChartTrendline.Linear));
@@ -93,7 +93,7 @@ public class ChartsDistributionTests : BunitContext
     [InlineData("power", 2, 1.25, "y = 2·x^1.25")]
     public void Scatter_trend_equations_follow_their_kind(string kind, double a, double b, string equation)
     {
-        JSRuntimeInvocationHandler<ScatterLayout> call = Setup<ScatterLayout>();
+        LayoutCall<ScatterLayout> call = Setup<ScatterLayout>();
         IRenderedComponent<ScatterChart> cut = Render<ScatterChart>(ps => ps
             .Add(p => p.Points, [new ScatterPoint(1, 2)]).Add(p => p.Trendline, Enum.Parse<ChartTrendline>(kind, ignoreCase: true)));
 
@@ -105,7 +105,7 @@ public class ChartsDistributionTests : BunitContext
     [Fact]
     public void Contour_draws_bands_relative_to_the_plot()
     {
-        JSRuntimeInvocationHandler<ContourLayout> call = Setup<ContourLayout>();
+        LayoutCall<ContourLayout> call = Setup<ContourLayout>();
         IRenderedComponent<ContourChart> cut = Render<ContourChart>(ps => ps
             .Add(p => p.Points, [new ScatterPoint(1, 2), new ScatterPoint(2, 3)]).Add(p => p.Levels, 4).Add(p => p.Bandwidth, 15));
 
@@ -122,7 +122,7 @@ public class ChartsDistributionTests : BunitContext
     [Fact]
     public void Hexbin_draws_each_bin_with_its_count()
     {
-        JSRuntimeInvocationHandler<HexbinLayout> call = Setup<HexbinLayout>();
+        LayoutCall<HexbinLayout> call = Setup<HexbinLayout>();
         IRenderedComponent<HexbinChart> cut = Render<HexbinChart>(ps => ps
             .Add(p => p.Points, [new ScatterPoint(1, 2)]).Add(p => p.Radius, 9).Add(p => p.CountFormat, "{0} requests"));
 
@@ -138,7 +138,7 @@ public class ChartsDistributionTests : BunitContext
     [Fact]
     public void BoxPlot_draws_box_whiskers_median_and_outliers()
     {
-        JSRuntimeInvocationHandler<BoxPlotLayout> call = Setup<BoxPlotLayout>();
+        LayoutCall<BoxPlotLayout> call = Setup<BoxPlotLayout>();
         IRenderedComponent<BoxPlotChart> cut = Render<BoxPlotChart>(ps => ps
             .Add(p => p.Groups, _groups).Add(p => p.ValueTitle, "Response time (ms)"));
 
@@ -159,7 +159,7 @@ public class ChartsDistributionTests : BunitContext
     [Fact]
     public void BoxPlot_horizontal_swaps_the_axes()
     {
-        JSRuntimeInvocationHandler<BoxPlotLayout> call = Setup<BoxPlotLayout>();
+        LayoutCall<BoxPlotLayout> call = Setup<BoxPlotLayout>();
         IRenderedComponent<BoxPlotChart> cut = Render<BoxPlotChart>(ps => ps.Add(p => p.Groups, _groups).Add(p => p.Horizontal, true));
 
         Spec("boxplot").ShouldContain("\"horizontal\":true");
@@ -173,7 +173,7 @@ public class ChartsDistributionTests : BunitContext
     [Fact]
     public void Violin_draws_outline_and_quartiles()
     {
-        JSRuntimeInvocationHandler<ViolinLayout> call = Setup<ViolinLayout>();
+        LayoutCall<ViolinLayout> call = Setup<ViolinLayout>();
         IRenderedComponent<ViolinChart> cut = Render<ViolinChart>(ps => ps.Add(p => p.Groups, _groups).Add(p => p.Bandwidth, double.NaN));
 
         Spec("violin").ShouldContain("\"bandwidth\":0");
@@ -186,7 +186,7 @@ public class ChartsDistributionTests : BunitContext
     [Fact]
     public void Histogram_draws_bars_and_the_median()
     {
-        JSRuntimeInvocationHandler<HistogramLayout> call = Setup<HistogramLayout>();
+        LayoutCall<HistogramLayout> call = Setup<HistogramLayout>();
         IRenderedComponent<HistogramChart> cut = Render<HistogramChart>(ps => ps
             .Add(p => p.Values, [1, 2, double.NaN, 3]).Add(p => p.Bins, 12).Add(p => p.ShowMedian, true));
 
@@ -209,7 +209,7 @@ public class ChartsDistributionTests : BunitContext
     [Fact]
     public void Beeswarm_draws_one_dot_per_value()
     {
-        JSRuntimeInvocationHandler<BeeswarmLayout> call = Setup<BeeswarmLayout>();
+        LayoutCall<BeeswarmLayout> call = Setup<BeeswarmLayout>();
         IRenderedComponent<BeeswarmChart> cut = Render<BeeswarmChart>(ps => ps.Add(p => p.Groups, _groups).Add(p => p.Radius, 3));
 
         Spec("beeswarm").ShouldContain("\"radius\":3");
@@ -222,7 +222,7 @@ public class ChartsDistributionTests : BunitContext
     [Fact]
     public void Ridgeline_draws_a_curve_and_baseline_per_group()
     {
-        JSRuntimeInvocationHandler<RidgelineLayout> call = Setup<RidgelineLayout>();
+        LayoutCall<RidgelineLayout> call = Setup<RidgelineLayout>();
         IRenderedComponent<RidgelineChart> cut = Render<RidgelineChart>(ps => ps.Add(p => p.Groups, _groups).Add(p => p.Overlap, 1));
 
         Spec("ridgeline").ShouldContain("\"overlap\":1");
@@ -235,7 +235,7 @@ public class ChartsDistributionTests : BunitContext
     [Fact]
     public void Empty_input_is_sent_and_drawn_without_error()
     {
-        JSRuntimeInvocationHandler<BoxPlotLayout> call = Setup<BoxPlotLayout>();
+        LayoutCall<BoxPlotLayout> call = Setup<BoxPlotLayout>();
         IRenderedComponent<BoxPlotChart> cut = Render<BoxPlotChart>();
 
         Spec("boxplot").ShouldContain("\"groups\":[]");
@@ -248,7 +248,7 @@ public class ChartsDistributionTests : BunitContext
     [Fact]
     public void Empty_scatter_and_histogram_render_frames()
     {
-        JSRuntimeInvocationHandler<ScatterLayout> scatter = Setup<ScatterLayout>();
+        LayoutCall<ScatterLayout> scatter = Setup<ScatterLayout>();
         IRenderedComponent<ScatterChart> s = Render<ScatterChart>(ps => ps.Add(p => p.Points, [new ScatterPoint(double.NaN, double.NegativeInfinity)]));
         Spec("scatter").ShouldContain("\"points\":[]");
         scatter.SetResult(new ScatterLayout(_plot, [], [], [], []));
@@ -259,7 +259,7 @@ public class ChartsDistributionTests : BunitContext
     [Fact]
     public void Scatter_sends_smooth_and_draws_error_bars_with_their_tooltip()
     {
-        JSRuntimeInvocationHandler<ScatterLayout> call = Setup<ScatterLayout>();
+        LayoutCall<ScatterLayout> call = Setup<ScatterLayout>();
         IRenderedComponent<ScatterChart> cut = Render<ScatterChart>(ps => ps
             .Add(p => p.Points, [new ScatterPoint(2, 10) { XError = 0.5, YError = 3 }, new ScatterPoint(4, 20)])
             .Add(p => p.ShowLine, true).Add(p => p.Smooth, true).Add(p => p.YTitle, "Latency"));
@@ -284,7 +284,7 @@ public class ChartsDistributionTests : BunitContext
     [Fact]
     public void Scatter_high_density_draws_one_path_per_count_level_with_a_count_legend()
     {
-        JSRuntimeInvocationHandler<ScatterLayout> call = Setup<ScatterLayout>();
+        LayoutCall<ScatterLayout> call = Setup<ScatterLayout>();
         IRenderedComponent<ScatterChart> cut = Render<ScatterChart>(ps => ps
             .Add(p => p.Points, [new ScatterPoint(1, 2, Label: "dropped"), new ScatterPoint(3, 4)])
             .Add(p => p.HighDensity, true).Add(p => p.CellSize, 4).Add(p => p.CountFormat, "{0:N0} requests"));
@@ -313,7 +313,7 @@ public class ChartsDistributionTests : BunitContext
     [Fact]
     public void Scatter_stacked_quadrants_draw_reference_lines_bands_labels_and_totals()
     {
-        JSRuntimeInvocationHandler<ScatterLayout> call = Setup<ScatterLayout>();
+        LayoutCall<ScatterLayout> call = Setup<ScatterLayout>();
         IRenderedComponent<ScatterChart> cut = Render<ScatterChart>(ps => ps
             .Add(p => p.Points, [new ScatterPoint(1, 2, Series: "Compute"), new ScatterPoint(1, 3, Series: "Storage")])
             .Add(p => p.Stacked, true).Add(p => p.Trendline, ChartTrendline.Linear)
@@ -361,7 +361,7 @@ public class ChartsDistributionTests : BunitContext
     [Fact]
     public void Contour_value_mode_fills_value_bands_with_lines_labels_and_a_legend()
     {
-        JSRuntimeInvocationHandler<ContourLayout> call = Setup<ContourLayout>();
+        LayoutCall<ContourLayout> call = Setup<ContourLayout>();
         IRenderedComponent<ContourChart> cut = Render<ContourChart>(ps => ps
             .Add(p => p.Points, [new ScatterPoint(1, 2) { Value = 40 }, new ScatterPoint(2, 3) { Value = 60 }, new ScatterPoint(3, 3)])
             .Add(p => p.Mode, ContourMode.Value).Add(p => p.ShowLines, true).Add(p => p.ShowPoints, true).Add(p => p.ValueTitle, "Latency (ms)"));

@@ -80,8 +80,8 @@
 
     /// <inheritdoc />
     protected override object BuildSpec() => SpecFocus is not { } focus
-        ? new { Root, Width = ViewWidth, Height = ViewHeight }
-        : new { Root, Focus = focus, Width = ViewWidth, Height = ViewHeight };
+        ? ChartSpec.Of(new { Root, Width = ViewWidth, Height = ViewHeight })
+        : ChartSpec.Of(new { Root, Focus = focus, Width = ViewWidth, Height = ViewHeight });
 
     private string _format(double value) => string.Format(CultureInfo.CurrentCulture, ValueFormat, value);
 

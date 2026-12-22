@@ -216,7 +216,7 @@
     /// <inheritdoc />
     protected override object BuildSpec() => WithMarkers(WithTrendline(_spec(), Stacked || Percent ? ChartTrendline.None : Trendline, TrendlineOrder, TrendlinePeriod), Markers, _categories);
 
-    private object _spec()
+    private ChartSpec _spec()
     {
         _series = Series is { Count: > 0 } ? Series : null;
         _points = Data ?? [];
@@ -242,7 +242,7 @@
         // side-by-side chart stays as it was; references and bands only when there are some.
         if (_references.Count > 0 || _bands.Count > 0)
         {
-            return new
+            return ChartSpec.Of(new
             {
                 Categories = _categories,
                 Series = series,
@@ -251,17 +251,17 @@
                 Stacked,
                 Percent,
                 Stacks = _grouped ? _series!.Select(s => _stackNames.IndexOf(s.Stack ?? string.Empty)).ToArray() : [],
-                References = _references.Select(r => new { r.Value, r.Label }).ToArray(),
-                Bands = _bands.Select(b => new { b.From, b.To, b.Label }).ToArray(),
-            };
+                References = _references.Select(r => ChartSpec.Of(new { r.Value, r.Label })).ToArray(),
+                Bands = _bands.Select(b => ChartSpec.Of(new { b.From, b.To, b.Label })).ToArray(),
+            });
         }
 
         if (!Stacked && !Percent)
         {
-            return new { Categories = _categories, Series = series, Horizontal, ShowGrid };
+            return ChartSpec.Of(new { Categories = _categories, Series = series, Horizontal, ShowGrid });
         }
 
-        return new
+        return ChartSpec.Of(new
         {
             Categories = _categories,
             Series = series,
@@ -270,7 +270,7 @@
             Stacked,
             Percent,
             Stacks = _grouped ? _series!.Select(s => _stackNames.IndexOf(s.Stack ?? string.Empty)).ToArray() : [],
-        };
+        });
     }
 
     private double _value(int category, int series)

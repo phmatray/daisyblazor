@@ -64,14 +64,14 @@
     protected override string Kind => "arc-diagram";
 
     /// <inheritdoc />
-    protected override object BuildSpec() => new
+    protected override object BuildSpec() => ChartSpec.Of(new
     {
-        Links = Links.Select(l => new { l.Source, l.Target, l.Value }).ToArray(),
-        Nodes = (Nodes ?? []).Select(n => new { n.Name, n.Group }).ToArray(),
+        Links = Links.Select(l => ChartSpec.Of(new { l.Source, l.Target, l.Value })).ToArray(),
+        Nodes = (Nodes ?? []).Select(n => ChartSpec.Of(new { n.Name, n.Group })).ToArray(),
         Width = ViewWidth,
         Height = ViewHeight,
         Sort = Sort.ToString().ToLowerInvariant(),
-    };
+    });
 
     private string _format(double value) => string.Format(CultureInfo.CurrentCulture, ValueFormat, value);
 

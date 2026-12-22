@@ -22,10 +22,10 @@ public class ChartsComboTests : BunitContext
 
     private BunitJSModuleInterop _module = null!;
 
-    private JSRuntimeInvocationHandler<ComboLayout> Setup()
+    private LayoutCall<ComboLayout> Setup()
     {
         _module = this.SetupChartModule();
-        return _module.Setup<ComboLayout>("layout", _ => true);
+        return _module.SetupLayout<ComboLayout>("layout", _ => true);
     }
 
     private string Spec()
@@ -38,7 +38,7 @@ public class ChartsComboTests : BunitContext
     [Fact]
     public void Draws_bars_lines_and_a_secondary_axis()
     {
-        JSRuntimeInvocationHandler<ComboLayout> call = Setup();
+        LayoutCall<ComboLayout> call = Setup();
         IRenderedComponent<ComboChart> cut = Render<ComboChart>(ps => ps
             .Add(p => p.Labels, ["W1", "W2"])
             .Add(p => p.Bars, [new ChartSeries("Deployments", [120, 180])])
@@ -93,7 +93,7 @@ public class ChartsComboTests : BunitContext
     [Fact]
     public void Series_colours_override_the_palette_and_the_legend_can_be_hidden()
     {
-        JSRuntimeInvocationHandler<ComboLayout> call = Setup();
+        LayoutCall<ComboLayout> call = Setup();
         IRenderedComponent<ComboChart> cut = Render<ComboChart>(ps => ps
             .Add(p => p.Labels, ["W1", "W2"])
             .Add(p => p.Bars, [new ChartSeries("Deployments", [120, double.NaN]) { Color = "oklch(70% 0.1 200)" }])
@@ -113,7 +113,7 @@ public class ChartsComboTests : BunitContext
     [Fact]
     public void Empty_input_renders_an_empty_chart()
     {
-        JSRuntimeInvocationHandler<ComboLayout> call = Setup();
+        LayoutCall<ComboLayout> call = Setup();
         IRenderedComponent<ComboChart> cut = Render<ComboChart>();
         call.SetResult(new ComboLayout(null, [], [], [], [], []));
         cut.WaitForAssertion(() => cut.FindAll("svg").Count.ShouldBe(1));

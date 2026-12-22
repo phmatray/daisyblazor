@@ -6,7 +6,7 @@ date: 2026-12-12
 deciders:
 - Philippe Matray
 tags:
-- subject:dotnet
+- subject:packaging
 ---
 
 # Every .NET library is AOT-compatible
@@ -20,14 +20,17 @@ An application published with Native AOT can only use libraries that survive tri
 Every .NET library project sets `IsAotCompatible` to `true`. The property turns on the trim, AOT and single-file analyzers for the library itself, so with warnings as errors (ADR 0020) a library that would break a Native AOT consumer does not build.
 
 ```virgil
+scope:
+  stack: dotnet
+  kind: [library, tool]
 checks:
-  - builtin: library-property
-    argument: IsAotCompatible=true
+  - id: aot-compatible
+    msbuild-property: { name: IsAotCompatible, equals: true, projects: library }
 ```
 
 ## Consequences
 
-- Only library projects are judged: a csproj with a `PackageId` and no `OutputType` of `Exe`. Applications, tools and test projects are not; a repository with no library is not applicable.
+- Only library projects are judged: a csproj with a `PackageId` and no `OutputType` of `Exe`. Applications, tools and test projects are not; a repository with no library is not applicable. The scope keeps the decision to .NET repositories whose kind is library or tool.
 - The value is read from the project, or else from its nearest `Directory.Build.props`, so setting it once there covers every library under it.
 - Fix by adding `<IsAotCompatible>true</IsAotCompatible>`, then fixing the analyzer warnings it raises (`IL2026`, `IL3050` and their kin), by annotating or replacing the reflection behind them. A library that cannot become compatible is added to a `scope: except:` list in this block, with the reason in this section.
 - `IsAotCompatible` needs a `net7.0` or later target. A library that also targets `netstandard2.0` sets it under a condition on its modern targets; Virgil ignores conditions and reads the value, so that library passes.

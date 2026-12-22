@@ -27,7 +27,7 @@ public class ChartsD3Tests : BunitContext
     public void Sankey_shows_a_placeholder_until_the_layout_arrives()
     {
         BunitJSModuleInterop module = this.SetupChartModule();
-        JSRuntimeInvocationHandler<SankeyLayout> call = module.Setup<SankeyLayout>("layout", _ => true);
+        LayoutCall<SankeyLayout> call = module.SetupLayout<SankeyLayout>("layout", _ => true);
 
         IRenderedComponent<SankeyChart> cut = Render<SankeyChart>(ps => ps.Add(p => p.Links, _links));
 
@@ -47,7 +47,7 @@ public class ChartsD3Tests : BunitContext
     public void Sankey_sends_its_links_and_size_to_the_sankey_layout()
     {
         BunitJSModuleInterop module = this.SetupChartModule();
-        module.Setup<SankeyLayout>("layout", _ => true).SetResult(_layout);
+        module.SetupLayout<SankeyLayout>("layout", _ => true).SetResult(_layout);
 
         Render<SankeyChart>(ps => ps.Add(p => p.Links, _links).Add(p => p.AspectRatio, 2));
 
@@ -63,7 +63,7 @@ public class ChartsD3Tests : BunitContext
     public void Sankey_asks_again_only_when_its_inputs_change()
     {
         BunitJSModuleInterop module = this.SetupChartModule();
-        module.Setup<SankeyLayout>("layout", _ => true).SetResult(_layout);
+        module.SetupLayout<SankeyLayout>("layout", _ => true).SetResult(_layout);
 
         IRenderedComponent<SankeyChart> cut = Render<SankeyChart>(ps => ps.Add(p => p.Links, _links));
         cut.Render(ps => ps.Add(p => p.Title, "Signups"));
@@ -77,7 +77,7 @@ public class ChartsD3Tests : BunitContext
     public void Sankey_shows_the_layout_error()
     {
         BunitJSModuleInterop module = this.SetupChartModule();
-        module.Setup<SankeyLayout>("layout", _ => true).SetException(new JSException("circular link\n    at stack"));
+        module.SetupLayout<SankeyLayout>("layout", _ => true).SetException(new JSException("circular link\n    at stack"));
 
         IRenderedComponent<SankeyChart> cut = Render<SankeyChart>(ps => ps.Add(p => p.Links, _links));
 
@@ -89,7 +89,7 @@ public class ChartsD3Tests : BunitContext
     public void Frame_charts_lay_out_at_the_width_of_a_narrow_box()
     {
         BunitJSModuleInterop module = this.SetupChartModule(frameWidth: 360);
-        module.Setup<SankeyLayout>("layout", _ => true).SetResult(_layout);
+        module.SetupLayout<SankeyLayout>("layout", _ => true).SetResult(_layout);
 
         IRenderedComponent<SankeyChart> cut = Render<SankeyChart>(ps => ps.Add(p => p.Links, _links).Add(p => p.AspectRatio, 2));
 
@@ -114,7 +114,7 @@ public class ChartsD3Tests : BunitContext
         SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
         BunitJSModuleInterop module = JSInterop.SetupModule(ChartFakes.ModulePath);
         module.Setup<double?>("observe", _ => true).SetResult(null);
-        module.Setup<SankeyLayout>("layout", _ => true).SetResult(_layout);
+        module.SetupLayout<SankeyLayout>("layout", _ => true).SetResult(_layout);
 
         IRenderedComponent<SankeyChart> cut = Render<SankeyChart>(ps => ps.Add(p => p.Links, _links).Add(p => p.AspectRatio, 2).Add(p => p.Width, "900px"));
 
@@ -124,7 +124,7 @@ public class ChartsD3Tests : BunitContext
     [Fact]
     public void ShowTitle_false_keeps_the_title_as_the_accessible_name_only()
     {
-        this.SetupChartModule().Setup<SankeyLayout>("layout", _ => true).SetResult(_layout);
+        this.SetupChartModule().SetupLayout<SankeyLayout>("layout", _ => true).SetResult(_layout);
 
         IRenderedComponent<SankeyChart> cut = Render<SankeyChart>(ps => ps.Add(p => p.Links, _links).Add(p => p.Title, "Flows").Add(p => p.ShowTitle, false));
 
@@ -159,7 +159,7 @@ public class ChartsD3Tests : BunitContext
     public async Task Frame_charts_stop_observing_their_box_when_disposed()
     {
         BunitJSModuleInterop module = this.SetupChartModule();
-        module.Setup<SankeyLayout>("layout", _ => true).SetResult(_layout);
+        module.SetupLayout<SankeyLayout>("layout", _ => true).SetResult(_layout);
         module.SetupVoid("unobserve");
         IRenderedComponent<SankeyChart> cut = Render<SankeyChart>(ps => ps.Add(p => p.Links, _links));
         cut.WaitForAssertion(() => cut.Find("svg").GetAttribute("viewBox").ShouldBe("0 0 640 360"));

@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.AspNetCore.Components;
 
 namespace DaisyBlazor;
@@ -14,7 +15,7 @@ public interface IDialogService
     /// <summary>
     /// Show dialog component <typeparamref name="T"/> with the given title, parameters and options.
     /// </summary>
-    Task<IDialogReference> ShowAsync<T>(
+    Task<IDialogReference> ShowAsync<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] T>(
         string title,
         DialogParameters? parameters = null,
         DialogOptions? options = null)

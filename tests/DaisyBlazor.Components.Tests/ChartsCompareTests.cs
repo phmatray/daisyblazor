@@ -16,10 +16,10 @@ public class ChartsCompareTests : BunitContext
     private static readonly PlotArea _plot = new(80, 4, 630, 334);
     private static readonly AxisTick[] _ticks = [new(80, "0", 0), new(355, "50", 50)];
 
-    private (BunitJSModuleInterop Module, JSRuntimeInvocationHandler<T> Call) Setup<T>()
+    private (BunitJSModuleInterop Module, LayoutCall<T> Call) Setup<T>()
     {
         BunitJSModuleInterop module = this.SetupChartModule();
-        return (module, module.Setup<T>("layout", _ => true));
+        return (module, module.SetupLayout<T>("layout", _ => true));
     }
 
     private static (string Kind, string Spec) Sent(BunitJSModuleInterop module)
@@ -31,7 +31,7 @@ public class ChartsCompareTests : BunitContext
     [Fact]
     public void Radar_draws_rings_spokes_and_series()
     {
-        (BunitJSModuleInterop module, JSRuntimeInvocationHandler<RadarLayout> call) = Setup<RadarLayout>();
+        (BunitJSModuleInterop module, LayoutCall<RadarLayout> call) = Setup<RadarLayout>();
         IRenderedComponent<RadarChart> cut = Render<RadarChart>(ps => ps
             .Add(p => p.Labels, ["Seats", "Storage", "Support"])
             .Add(p => p.Series, [new ChartSeries("Team", [5, double.NaN, 3]), new ChartSeries("Scale", [9, 8, 7])])
@@ -65,7 +65,7 @@ public class ChartsCompareTests : BunitContext
     [Fact]
     public void Bullet_draws_bands_bar_and_target()
     {
-        (BunitJSModuleInterop module, JSRuntimeInvocationHandler<BulletLayout> call) = Setup<BulletLayout>();
+        (BunitJSModuleInterop module, LayoutCall<BulletLayout> call) = Setup<BulletLayout>();
         IRenderedComponent<BulletChart> cut = Render<BulletChart>(ps => ps
             .Add(p => p.Items, [new BulletItem("Active seats", 820, 900, [500, 750, 1000]), new BulletItem("Broken", double.NaN)])
             .Add(p => p.Horizontal, false));
@@ -92,7 +92,7 @@ public class ChartsCompareTests : BunitContext
     [Fact]
     public void Dumbbell_draws_two_dots_per_row_and_a_legend()
     {
-        (BunitJSModuleInterop module, JSRuntimeInvocationHandler<DumbbellLayout> call) = Setup<DumbbellLayout>();
+        (BunitJSModuleInterop module, LayoutCall<DumbbellLayout> call) = Setup<DumbbellLayout>();
         IRenderedComponent<DumbbellChart> cut = Render<DumbbellChart>(ps => ps
             .Add(p => p.Items, [new DumbbellItem("Europe", 240, 180)])
             .Add(p => p.StartLabel, "Before")
@@ -115,7 +115,7 @@ public class ChartsCompareTests : BunitContext
     [Fact]
     public void Slope_draws_lines_with_labels_at_both_ends()
     {
-        (BunitJSModuleInterop module, JSRuntimeInvocationHandler<SlopeLayout> call) = Setup<SlopeLayout>();
+        (BunitJSModuleInterop module, LayoutCall<SlopeLayout> call) = Setup<SlopeLayout>();
         IRenderedComponent<SlopeChart> cut = Render<SlopeChart>(ps => ps
             .Add(p => p.Items, [new SlopeItem("Support", 31, 52), new SlopeItem("Platform", 44, 39)])
             .Add(p => p.StartLabel, "Q1")
@@ -143,7 +143,7 @@ public class ChartsCompareTests : BunitContext
     [Fact]
     public void Lollipop_draws_stems_and_dots_in_the_point_colour()
     {
-        (BunitJSModuleInterop module, JSRuntimeInvocationHandler<LollipopLayout> call) = Setup<LollipopLayout>();
+        (BunitJSModuleInterop module, LayoutCall<LollipopLayout> call) = Setup<LollipopLayout>();
         IRenderedComponent<LollipopChart> cut = Render<LollipopChart>(ps => ps
             .Add(p => p.Data, [new ChartDataPoint("Support", 52), new ChartDataPoint("Billing", 41, "var(--color-warning)")])
             .Add(p => p.Sort, LollipopSort.Ascending));
@@ -169,7 +169,7 @@ public class ChartsCompareTests : BunitContext
     [Fact]
     public void Parallel_draws_an_axis_per_dimension_and_a_line_per_item()
     {
-        (BunitJSModuleInterop module, JSRuntimeInvocationHandler<ParallelLayout> call) = Setup<ParallelLayout>();
+        (BunitJSModuleInterop module, LayoutCall<ParallelLayout> call) = Setup<ParallelLayout>();
         IRenderedComponent<ParallelCoordinatesChart> cut = Render<ParallelCoordinatesChart>(ps => ps
             .Add(p => p.Dimensions, ["Seats", "Storage"])
             .Add(p => p.Items, [new ParallelItem("Starter", [5, double.PositiveInfinity]), new ParallelItem("Team", [25, 100])])
@@ -197,7 +197,7 @@ public class ChartsCompareTests : BunitContext
     [Fact]
     public void RangeBar_draws_a_bar_per_item_coloured_by_group()
     {
-        (BunitJSModuleInterop module, JSRuntimeInvocationHandler<RangeBarLayout> call) = Setup<RangeBarLayout>();
+        (BunitJSModuleInterop module, LayoutCall<RangeBarLayout> call) = Setup<RangeBarLayout>();
         IRenderedComponent<RangeBarChart> cut = Render<RangeBarChart>(ps => ps
             .Add(p => p.Items, [new RangeBarItem("Europe", 120, 410, "Before"), new RangeBarItem("Europe", 95, 300, "After")])
             .Add(p => p.GroupColors, new Dictionary<string, string> { ["After"] = "var(--color-success)" }));
@@ -222,7 +222,7 @@ public class ChartsCompareTests : BunitContext
     [Fact]
     public void RangeBar_value_formatter_writes_ticks_values_and_tooltips_as_times_of_day()
     {
-        (BunitJSModuleInterop module, JSRuntimeInvocationHandler<RangeBarLayout> call) = Setup<RangeBarLayout>();
+        (BunitJSModuleInterop module, LayoutCall<RangeBarLayout> call) = Setup<RangeBarLayout>();
         RangeBarItem shift = RangeBarItem.FromTimes("Ward A", new TimeOnly(22, 0), new TimeOnly(1, 30));
         shift.ShouldBe(new RangeBarItem("Ward A", 22, 25.5));
 
@@ -247,7 +247,7 @@ public class ChartsCompareTests : BunitContext
     [Fact]
     public void RangeBar_row_height_sizes_the_chart_by_its_rows_and_min_max_pin_the_axis()
     {
-        (BunitJSModuleInterop module, JSRuntimeInvocationHandler<RangeBarLayout> call) = Setup<RangeBarLayout>();
+        (BunitJSModuleInterop module, LayoutCall<RangeBarLayout> call) = Setup<RangeBarLayout>();
         IRenderedComponent<RangeBarChart> cut = Render<RangeBarChart>(ps => ps
             .Add(p => p.Items,
             [
@@ -288,7 +288,7 @@ public class ChartsCompareTests : BunitContext
     [Fact]
     public void Empty_input_draws_an_empty_svg_without_throwing()
     {
-        (BunitJSModuleInterop _, JSRuntimeInvocationHandler<SlopeLayout> slope) = Setup<SlopeLayout>();
+        (BunitJSModuleInterop _, LayoutCall<SlopeLayout> slope) = Setup<SlopeLayout>();
         IRenderedComponent<SlopeChart> cut = Render<SlopeChart>();
         slope.SetResult(new SlopeLayout([], 0, 0, 0, 0, []));
         cut.WaitForAssertion(() => cut.FindAll("svg").Count.ShouldBe(1));
@@ -299,7 +299,7 @@ public class ChartsCompareTests : BunitContext
     [Fact]
     public void Charts_ask_again_only_when_their_data_changes()
     {
-        (BunitJSModuleInterop module, JSRuntimeInvocationHandler<LollipopLayout> call) = Setup<LollipopLayout>();
+        (BunitJSModuleInterop module, LayoutCall<LollipopLayout> call) = Setup<LollipopLayout>();
         call.SetResult(new LollipopLayout(_plot, [], [], 334, 80, 0, []));
 
         IRenderedComponent<LollipopChart> cut = Render<LollipopChart>(ps => ps.Add(p => p.Data, [new ChartDataPoint("A", 1)]));
@@ -313,7 +313,7 @@ public class ChartsCompareTests : BunitContext
     [Fact]
     public void Radar_stacked_fills_each_series_band_and_percent_tooltips_show_the_share()
     {
-        (BunitJSModuleInterop module, JSRuntimeInvocationHandler<RadarLayout> call) = Setup<RadarLayout>();
+        (BunitJSModuleInterop module, LayoutCall<RadarLayout> call) = Setup<RadarLayout>();
         IRenderedComponent<RadarChart> cut = Render<RadarChart>(ps => ps
             .Add(p => p.Labels, ["Seats", "Storage", "Support"])
             .Add(p => p.Series, [new ChartSeries("Team", [10, 20, 30]), new ChartSeries("Scale", [30, 20, 10])])

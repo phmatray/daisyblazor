@@ -45,14 +45,14 @@
         new ChartRows(Groups.Count(g => g.Values.Any(double.IsFinite)), 0.08, ChartRows.DistributionChrome(ValueTitle));
 
     /// <inheritdoc />
-    protected override object BuildSpec() => new
+    protected override object BuildSpec() => ChartSpec.Of(new
     {
-        Groups = Groups.Select(g => new { g.Name, Values = g.Values.Where(double.IsFinite).ToArray() }).ToArray(),
+        Groups = Groups.Select(g => ChartSpec.Of(new { g.Name, Values = g.Values.Where(double.IsFinite).ToArray() })).ToArray(),
         Width = ViewWidth,
         Height = ViewHeight,
         ValueTitle,
         Radius,
-    };
+    });
 
     private string _format(double value) => string.Format(CultureInfo.CurrentCulture, ValueFormat, value);
 

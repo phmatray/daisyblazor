@@ -90,20 +90,20 @@
 
     /// <inheritdoc />
     protected override object BuildSpec() => _stacked.Count > 0
-        ? new
+        ? ChartSpec.Of(new
         {
             Labels = (Labels ?? []).ToArray(),
             Texts = (Labels ?? []).Select((label, i) => _text(label, _stacked.Sum(s => i < s.Data.Count && double.IsFinite(s.Data[i]) && s.Data[i] > 0 ? s.Data[i] : 0))).ToArray(),
             Series = _stacked.Select(s => (Labels ?? []).Select((_, i) => i < s.Data.Count ? s.Data[i] : (double?)null).ToArray()).ToArray(),
             Width = ViewWidth,
             Height = ViewHeight,
-        }
-        : new
+        })
+        : ChartSpec.Of(new
         {
-            Items = Data.Select(i => new { i.Label, i.Value, Text = _text(i.Label, i.Value) }).ToArray(),
+            Items = Data.Select(i => ChartSpec.Of(new { i.Label, i.Value, Text = _text(i.Label, i.Value) })).ToArray(),
             Width = ViewWidth,
             Height = ViewHeight,
-        };
+        });
 
     private IReadOnlyList<ChartSeries> _stacked => Series ?? [];
 

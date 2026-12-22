@@ -64,13 +64,13 @@
         : null;
 
     /// <inheritdoc />
-    protected override object BuildSpec() => new
+    protected override object BuildSpec() => ChartSpec.Of(new
     {
-        Steps = Steps.Select(s => new { s.Label, s.Value, Kind = s.Kind.ToString().ToLowerInvariant() }).ToArray(),
+        Steps = Steps.Select(s => ChartSpec.Of(new { s.Label, s.Value, Kind = s.Kind.ToString().ToLowerInvariant() })).ToArray(),
         Width = ViewWidth,
         Height = ViewHeight,
         Horizontal,
-    };
+    });
 
     private string _format(double value) => string.Format(CultureInfo.CurrentCulture, ValueFormat, value);
 

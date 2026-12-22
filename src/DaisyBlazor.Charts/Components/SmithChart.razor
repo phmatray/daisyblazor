@@ -79,13 +79,13 @@
     protected override string Kind => "smith";
 
     /// <inheritdoc />
-    protected override object BuildSpec() => new
+    protected override object BuildSpec() => ChartSpec.Of(new
     {
-        Series = Series.Select(s => new { Points = (s.Points ?? []).Select(p => new { R = p.Resistance, X = p.Reactance }).ToArray() }).ToArray(),
+        Series = Series.Select(s => ChartSpec.Of(new { Points = (s.Points ?? []).Select(p => ChartSpec.Of(new { R = p.Resistance, X = p.Reactance })).ToArray() })).ToArray(),
         Admittance = Mode == SmithChartMode.Admittance,
         Width = ViewWidth,
         Height = ViewHeight,
-    };
+    });
 
     private static string _num(double value) => value.ToString("0.##", CultureInfo.CurrentCulture);
 

@@ -63,9 +63,9 @@
     // The formatted values travel with the data so the layout can leave room for them; a negative one
     // takes the axis's minus sign.
     /// <inheritdoc />
-    protected override object BuildSpec() => new
+    protected override object BuildSpec() => ChartSpec.Of(new
     {
-        Items = Data.Select(d => new { d.Label, d.Value, Text = ChartText.Minus(_format(d.Value)) }).ToArray(),
+        Items = Data.Select(d => ChartSpec.Of(new { d.Label, d.Value, Text = ChartText.Minus(_format(d.Value)) })).ToArray(),
         Width = ViewWidth,
         Height = ViewHeight,
         Vertical = !Horizontal,
@@ -73,7 +73,7 @@
         ShowValues,
         Min,
         Max,
-    };
+    });
 
     private string _format(double value) => string.Format(CultureInfo.CurrentCulture, ValueFormat, value);
 

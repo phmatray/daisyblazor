@@ -59,8 +59,8 @@
 
     /// <inheritdoc />
     protected override object BuildSpec() => SpecFocus is not { } focus
-        ? new { Root, Width = ViewWidth, Height = ViewHeight, Orientation = Horizontal ? "horizontal" : "vertical" }
-        : new { Root, Focus = focus, Width = ViewWidth, Height = ViewHeight, Orientation = Horizontal ? "horizontal" : "vertical" };
+        ? ChartSpec.Of(new { Root, Width = ViewWidth, Height = ViewHeight, Orientation = Horizontal ? "horizontal" : "vertical" })
+        : ChartSpec.Of(new { Root, Focus = focus, Width = ViewWidth, Height = ViewHeight, Orientation = Horizontal ? "horizontal" : "vertical" });
 
     private string _format(double value) => string.Format(CultureInfo.CurrentCulture, ValueFormat, value);
 

@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.AspNetCore.Components;
 
 namespace DaisyBlazor;
@@ -15,7 +16,7 @@ public sealed class DialogReference : IDialogReference, IMudDialogInstance
     public DialogReference(
         Guid id,
         string title,
-        Type componentType,
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] Type componentType,
         DialogParameters parameters,
         DialogOptions options)
     {
@@ -36,6 +37,7 @@ public sealed class DialogReference : IDialogReference, IMudDialogInstance
     public string Title { get; }
 
     /// <summary>Component type rendered inside the modal box.</summary>
+    [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)]
     public Type ComponentType { get; }
 
     /// <summary>Parameters forwarded to the hosted component.</summary>

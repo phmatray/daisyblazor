@@ -35,9 +35,6 @@ public abstract class D3ChartBase<TLayout> : ComponentBase, IAsyncDisposable
     /// <summary>Invariant culture for numbers written into SVG attributes.</summary>
     protected static readonly CultureInfo Ci = CultureInfo.InvariantCulture;
 
-    // JSON has no NaN or infinity: such values travel as null, which every layout treats as missing.
-    private static readonly JsonSerializerOptions _json = new(JsonSerializerDefaults.Web) { Converters = { new FiniteDoubleConverter() } };
-
     private IJSObjectReference? _module;
     private DotNetObjectReference<D3ChartBase<TLayout>>? _self;
     private ElementReference? _observed;
@@ -63,30 +60,25 @@ public abstract class D3ChartBase<TLayout> : ComponentBase, IAsyncDisposable
 
     // The spec with the trend line's keys (trendline, and the order or period its kind takes); the
     // spec itself when there is none, so the spec (and the layout cache key) of a chart without a trend stays as it was.
-    private protected static object WithTrendline(object spec, ChartTrendline trendline, int order, int period)
+    private protected static ChartSpec WithTrendline(ChartSpec spec, ChartTrendline trendline, int order, int period)
     {
         if (trendline == ChartTrendline.None)
         {
             return spec;
         }
 
-        System.Text.Json.Nodes.JsonObject node = JsonSerializer.SerializeToNode(spec, spec.GetType(), _json)!.AsObject();
-        node["trendline"] = ChartText.TrendKind(trendline);
-        if (trendline == ChartTrendline.Polynomial)
+        spec.Append("trendline", ChartText.TrendKind(trendline));
+        return trendline switch
         {
-            node["trendlineOrder"] = order;
-        }
-        else if (trendline == ChartTrendline.MovingAverage)
-        {
-            node["trendlinePeriod"] = period;
-        }
-
-        return node;
+            ChartTrendline.Polynomial => spec.Append("trendlineOrder", order),
+            ChartTrendline.MovingAverage => spec.Append("trendlinePeriod", period),
+            _ => spec,
+        };
     }
 
     // The spec with the category markers as indices ({ at, to, label }; at is null when a category is
     // unknown, so the layout drops the marker and keeps the indices); the spec itself when there are none.
-    private protected static object WithMarkers(object spec, IReadOnlyList<ChartMarker>? markers, IReadOnlyList<string> categories)
+    private protected static ChartSpec WithMarkers(ChartSpec spec, IReadOnlyList<ChartMarker>? markers, IReadOnlyList<string> categories)
     {
         if (markers is not { Count: > 0 })
         {
@@ -94,14 +86,12 @@ public abstract class D3ChartBase<TLayout> : ComponentBase, IAsyncDisposable
         }
 
         int Find(string? category) => category is null ? -1 : categories.ToList().IndexOf(category);
-        JsonObject node = spec as JsonObject ?? JsonSerializer.SerializeToNode(spec, spec.GetType(), _json)!.AsObject();
-        node["markers"] = JsonSerializer.SerializeToNode(markers.Select(m =>
+        return spec.Append("markers", markers.Select(m =>
         {
             int at = Find(m.Category), to = Find(m.To);
             bool known = at >= 0 && (m.To is null || to >= 0);
-            return new { At = known ? at : (int?)null, To = known && to >= 0 ? to : (int?)null, m.Label };
-        }).ToArray(), _json);
-        return node;
+            return ChartSpec.Of(new { At = known ? at : (int?)null, To = known && to >= 0 ? to : (int?)null, m.Label });
+        }).ToArray());
     }
 
     /// <summary>
@@ -161,11 +151,16 @@ public abstract class D3ChartBase<TLayout> : ComponentBase, IAsyncDisposable
         }
     });
 
+    // The module answers with a JsonElement: JS interop would deserialize TLayout by reflection, and
+    // the trimmer would not keep the types nested in it.
+    private static TLayout? ReadLayout(JsonElement layout) =>
+        layout.ValueKind is JsonValueKind.Null or JsonValueKind.Undefined ? null : layout.Deserialize(ChartJsonContext.Layout<TLayout>());
+
     /// <summary>Receives a new layout from measured mode after the chart's box was resized.</summary>
     [JSInvokable, EditorBrowsable(EditorBrowsableState.Never)]
-    public Task OnMeasuredLayout(TLayout layout) => InvokeAsync(() =>
+    public Task OnMeasuredLayout(JsonElement layout) => InvokeAsync(() =>
     {
-        Layout = layout;
+        Layout = ReadLayout(layout);
         Error = null;
         StateHasChanged();
     });
@@ -183,23 +178,26 @@ public abstract class D3ChartBase<TLayout> : ComponentBase, IAsyncDisposable
         if (_engine is not null && _state is not null && !RendererInfo.IsInteractive
             && AssignedRenderMode is InteractiveWebAssemblyRenderMode or InteractiveAutoRenderMode)
         {
-            _persisting = _state.RegisterOnPersisting(() =>
-            {
-                if (_specJson is not null && _layoutJson is not null)
-                {
-                    try
-                    {
-                        _state.PersistAsJson(StateKey(_specJson), _layoutJson);
-                    }
-                    catch (ArgumentException)
-                    {
-                        // An identical chart on the page already persisted this very layout.
-                    }
-                }
-
-                return Task.CompletedTask;
-            }, AssignedRenderMode);
+            _persisting = _state.RegisterOnPersisting(PersistLayout, AssignedRenderMode);
         }
+    }
+
+    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "The persisted value is a string, which needs no reflection.")]
+    private Task PersistLayout()
+    {
+        if (_specJson is not null && _layoutJson is not null)
+        {
+            try
+            {
+                _state!.PersistAsJson(StateKey(_specJson), _layoutJson);
+            }
+            catch (ArgumentException)
+            {
+                // An identical chart on the page already persisted this very layout.
+            }
+        }
+
+        return Task.CompletedTask;
     }
 
     // The key is the layout's input itself (kind and a hash of the spec), so two charts can only
@@ -222,8 +220,7 @@ public abstract class D3ChartBase<TLayout> : ComponentBase, IAsyncDisposable
             return;
         }
 
-        object spec = BuildSpec();
-        string json = JsonSerializer.Serialize(spec, spec.GetType(), _json);
+        string json = ChartSpec.ToJson(BuildSpec());
         if (json == _specJson)
         {
             return;
@@ -242,13 +239,14 @@ public abstract class D3ChartBase<TLayout> : ComponentBase, IAsyncDisposable
         }
         else if (!_restoreTried && _state is not null && TryRestore(json, out string? persisted))
         {
-            Layout = JsonSerializer.Deserialize<TLayout>(persisted, _json);
+            Layout = JsonSerializer.Deserialize(persisted, ChartJsonContext.Layout<TLayout>());
             Error = null;
             _pending = Measured;
         }
     }
 
     // Persisted state only exists for the first render, so only the first spec is looked up.
+    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "The persisted value is a string, which needs no reflection.")]
     private bool TryRestore(string json, [NotNullWhen(true)] out string? persisted)
     {
         _restoreTried = true;
@@ -262,7 +260,7 @@ public abstract class D3ChartBase<TLayout> : ComponentBase, IAsyncDisposable
             if (!Measured)
             {
                 _layoutJson = engine.Layout(Kind, json);
-                Layout = JsonSerializer.Deserialize<TLayout>(_layoutJson, _json);
+                Layout = JsonSerializer.Deserialize(_layoutJson, ChartJsonContext.Layout<TLayout>());
             }
             else
             {
@@ -274,7 +272,7 @@ public abstract class D3ChartBase<TLayout> : ComponentBase, IAsyncDisposable
                 result["width"] = width;
                 result["height"] = height;
                 _layoutJson = result.ToJsonString();
-                Layout = result.Deserialize<TLayout>(_json);
+                Layout = result.Deserialize(ChartJsonContext.Layout<TLayout>());
             }
 
             Error = null;
@@ -321,24 +319,24 @@ public abstract class D3ChartBase<TLayout> : ComponentBase, IAsyncDisposable
             }
 
             _pending = false;
-            TLayout? layout;
+            JsonElement result;
             if (!Measured)
             {
-                layout = await _module.InvokeAsync<TLayout>("layout", Kind, _spec);
+                result = await _module.InvokeAsync<JsonElement>("layout", Kind, _spec);
             }
             else if (_observed is null)
             {
                 _self ??= DotNetObjectReference.Create(this);
                 _observed = MeasuredElement;
-                layout = await _module.InvokeAsync<TLayout?>("observe", MeasuredElement, Kind, _spec, _self);
+                result = await _module.InvokeAsync<JsonElement>("observe", MeasuredElement, Kind, _spec, _self);
             }
             else
             {
-                layout = await _module.InvokeAsync<TLayout?>("update", _observed.Value, _spec);
+                result = await _module.InvokeAsync<JsonElement>("update", _observed.Value, _spec);
             }
 
             // Null: the measured box has no size yet; the resize callback brings the layout.
-            if (version != _version || layout is null)
+            if (version != _version || ReadLayout(result) is not { } layout)
             {
                 return;
             }
@@ -346,7 +344,7 @@ public abstract class D3ChartBase<TLayout> : ComponentBase, IAsyncDisposable
             Layout = layout;
             Error = null;
         }
-        catch (JSException ex)
+        catch (Exception ex) when (ex is JSException or JsonException)
         {
             if (version != _version)
             {

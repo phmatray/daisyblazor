@@ -60,16 +60,16 @@
     protected override string Kind => "waffle";
 
     /// <inheritdoc />
-    protected override object BuildSpec() => new
+    protected override object BuildSpec() => ChartSpec.Of(new
     {
-        Items = _valid.Select(i => new { i.Label, i.Value }).ToArray(),
+        Items = _valid.Select(i => ChartSpec.Of(new { i.Label, i.Value })).ToArray(),
         Total,
         Rows,
         Columns,
         Gap,
         Width = ViewWidth,
         Height = ViewHeight,
-    };
+    });
 
     // The layout keeps only positive values, so the component filters the same way to keep item indexes aligned.
     private IEnumerable<ChartDataPoint> _valid => Data.Where(i => double.IsFinite(i.Value) && i.Value > 0);
