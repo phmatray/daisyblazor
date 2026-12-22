@@ -1,7 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!-- This is a `dotnet new` template PACK: a content-only NuGet package, not a compiled assembly.
-       It ships the files under templates/** as the template payload. -->
+       It ships the files under templates/** as the template payload. The app in there pins its own versions, as
+       in a consumer's repository: scripts/test-template.sh builds it outside this one's Directory.*.props. To build it
+       in place, pass -p:ImportDirectoryBuildProps=false -p:ImportDirectoryPackagesProps=false. -->
   <PropertyGroup>
     <PackageType>Template</PackageType>
     <PackageId>DaisyBlazor.Templates</PackageId>
@@ -21,6 +23,7 @@
 
     <!-- This is not a library: no docs, no symbols, no implicit usings/nullable churn. -->
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <IncludeSymbols>false</IncludeSymbols>
     <NoDefaultExcludes>true</NoDefaultExcludes>
   </PropertyGroup>
 
