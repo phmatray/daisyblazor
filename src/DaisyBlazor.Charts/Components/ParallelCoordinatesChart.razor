@@ -64,17 +64,17 @@
     protected override string Kind => "parallel";
 
     /// <inheritdoc />
-    protected override object BuildSpec() => new
+    protected override object BuildSpec() => ChartSpec.Of(new
     {
         Dimensions = Dimensions.ToArray(),
-        Items = Items.Select(i => new
+        Items = Items.Select(i => ChartSpec.Of(new
         {
             i.Label,
             Values = Dimensions.Select((_, d) => d < i.Values.Count ? i.Values[d] : (double?)null).ToArray(),
-        }).ToArray(),
+        })).ToArray(),
         Width = ViewWidth,
         Height = ViewHeight,
-    };
+    });
 
     // The highlighted line is drawn last so it sits on top.
     private IEnumerable<ParallelLayoutLine> _drawOrder(ParallelLayout layout) =>

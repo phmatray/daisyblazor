@@ -56,14 +56,14 @@
     protected override string Kind => "bump";
 
     /// <inheritdoc />
-    protected override object BuildSpec() => new
+    protected override object BuildSpec() => ChartSpec.Of(new
     {
-        Series = Series.Select(s => new { s.Name, Values = s.Data }).ToArray(),
+        Series = Series.Select(s => ChartSpec.Of(new { s.Name, Values = s.Data })).ToArray(),
         Labels,
         ValuesAreRanks,
         Width = ViewWidth,
         Height = ViewHeight,
-    };
+    });
 
     private string _color(int index) => ChartPalette.At(index, index < Series.Count ? Series[index].Color : null);
 

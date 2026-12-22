@@ -62,7 +62,7 @@
     protected override string Kind => "histogram";
 
     /// <inheritdoc />
-    protected override object BuildSpec() => new
+    protected override object BuildSpec() => ChartSpec.Of(new
     {
         Values = Values.Where(double.IsFinite).ToArray(),
         Width = ViewWidth,
@@ -71,7 +71,7 @@
         YTitle,
         Bins,
         ShowMedian,
-    };
+    });
 
     private string _format(double value) => string.Format(CultureInfo.CurrentCulture, ValueFormat, value);
 

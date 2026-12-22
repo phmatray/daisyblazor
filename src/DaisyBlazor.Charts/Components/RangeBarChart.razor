@@ -78,9 +78,9 @@
 
     // The formatted values travel with the data so the layout can leave room for them.
     /// <inheritdoc />
-    protected override object BuildSpec() => new
+    protected override object BuildSpec() => ChartSpec.Of(new
     {
-        Items = Items.Select(i => new
+        Items = Items.Select(i => ChartSpec.Of(new
         {
             i.Label,
             i.Low,
@@ -88,7 +88,7 @@
             i.Group,
             LowText = _format(i.Low),
             HighText = _format(i.High),
-        }).ToArray(),
+        })).ToArray(),
         Width = ViewWidth,
         Height = ViewHeight,
         Vertical = !Horizontal,
@@ -96,7 +96,7 @@
         FormattedTicks = ValueFormatter is not null,
         Min,
         Max,
-    };
+    });
 
     // The items the layout draws: both ends finite, and not wholly outside a pinned Min/Max.
     private IReadOnlyList<RangeBarItem> _shown => Items.Where(i => double.IsFinite(i.Low) && double.IsFinite(i.High)

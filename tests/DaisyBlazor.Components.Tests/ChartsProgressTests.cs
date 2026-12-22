@@ -14,10 +14,10 @@ public class ChartsProgressTests : BunitContext
 
     private static readonly JsonSerializerOptions _json = new(JsonSerializerDefaults.Web);
 
-    private (BunitJSModuleInterop Module, JSRuntimeInvocationHandler<TLayout> Call) Setup<TLayout>()
+    private (BunitJSModuleInterop Module, LayoutCall<TLayout> Call) Setup<TLayout>()
     {
         BunitJSModuleInterop module = this.SetupChartModule();
-        return (module, module.Setup<TLayout>("layout", _ => true));
+        return (module, module.SetupLayout<TLayout>("layout", _ => true));
     }
 
     private static (string Kind, string Spec) Sent(BunitJSModuleInterop module)
@@ -29,7 +29,7 @@ public class ChartsProgressTests : BunitContext
     [Fact]
     public void Waterfall_draws_signed_steps_in_success_and_error()
     {
-        (BunitJSModuleInterop module, JSRuntimeInvocationHandler<WaterfallLayout> call) = Setup<WaterfallLayout>();
+        (BunitJSModuleInterop module, LayoutCall<WaterfallLayout> call) = Setup<WaterfallLayout>();
         WaterfallStep[] steps = [new("Open", 100, WaterfallStepKind.Start), new("New", 40), new("Lost", -25), new("Close", 0, WaterfallStepKind.End)];
 
         IRenderedComponent<WaterfallChart> cut = Render<WaterfallChart>(ps => ps.Add(p => p.Steps, steps));
@@ -64,7 +64,7 @@ public class ChartsProgressTests : BunitContext
     [Fact]
     public void Funnel_prints_the_conversion_from_the_previous_stage()
     {
-        (BunitJSModuleInterop module, JSRuntimeInvocationHandler<FunnelLayout> call) = Setup<FunnelLayout>();
+        (BunitJSModuleInterop module, LayoutCall<FunnelLayout> call) = Setup<FunnelLayout>();
         ChartDataPoint[] stages = [new("Trial", 1000), new("Paid", 250)];
 
         IRenderedComponent<FunnelChart> cut = Render<FunnelChart>(ps => ps.Add(p => p.Data, stages).Add(p => p.Shape, FunnelShape.Pyramid));
@@ -92,7 +92,7 @@ public class ChartsProgressTests : BunitContext
     [Fact]
     public void Gauge_names_its_value_and_draws_bands_and_marker()
     {
-        (BunitJSModuleInterop module, JSRuntimeInvocationHandler<GaugeLayout> call) = Setup<GaugeLayout>();
+        (BunitJSModuleInterop module, LayoutCall<GaugeLayout> call) = Setup<GaugeLayout>();
         GaugeBand[] bands = [new(99, 99.9, "var(--color-error)", "Below SLA"), new(99.9, 100)];
 
         IRenderedComponent<GaugeChart> cut = Render<GaugeChart>(ps => ps
@@ -121,7 +121,7 @@ public class ChartsProgressTests : BunitContext
     [InlineData("  ")]
     public void Gauge_falls_back_to_primary_for_an_empty_colour(string color)
     {
-        (_, JSRuntimeInvocationHandler<GaugeLayout> call) = Setup<GaugeLayout>();
+        (_, LayoutCall<GaugeLayout> call) = Setup<GaugeLayout>();
         IRenderedComponent<GaugeChart> cut = Render<GaugeChart>(ps => ps.Add(p => p.Value, 40).Add(p => p.Color, color));
 
         call.SetResult(new GaugeLayout(320, 280, 200, "M0,-200A200,200Z", "M0,-200A200,200Z", [], null, [], 40, 0.4, 17.8, 56, 300));
@@ -141,7 +141,7 @@ public class ChartsProgressTests : BunitContext
     [Fact]
     public void Gauge_with_an_empty_layout_draws_no_arc()
     {
-        (_, JSRuntimeInvocationHandler<GaugeLayout> call) = Setup<GaugeLayout>();
+        (_, LayoutCall<GaugeLayout> call) = Setup<GaugeLayout>();
         IRenderedComponent<GaugeChart> cut = Render<GaugeChart>(ps => ps.Add(p => p.Min, 5).Add(p => p.Max, 5));
 
         call.SetResult(new GaugeLayout(0, 0, 0, "", "", [], null, [], 0, 0, 12, 12, 0));
@@ -153,7 +153,7 @@ public class ChartsProgressTests : BunitContext
     [Fact]
     public void Linear_gauge_sends_its_orientation_and_draws_pointer_and_ticks()
     {
-        (BunitJSModuleInterop module, JSRuntimeInvocationHandler<LinearGaugeLayout> call) = Setup<LinearGaugeLayout>();
+        (BunitJSModuleInterop module, LayoutCall<LinearGaugeLayout> call) = Setup<LinearGaugeLayout>();
 
         IRenderedComponent<LinearGaugeChart> cut = Render<LinearGaugeChart>(ps => ps
             .Add(p => p.Value, 412).Add(p => p.Max, 500).Add(p => p.Horizontal, false).Add(p => p.AspectRatio, 0.5).Add(p => p.ValueFormat, "{0} GB"));
@@ -174,7 +174,7 @@ public class ChartsProgressTests : BunitContext
     [Fact]
     public void Radial_bar_labels_each_ring_with_its_value()
     {
-        (BunitJSModuleInterop module, JSRuntimeInvocationHandler<RadialBarLayout> call) = Setup<RadialBarLayout>();
+        (BunitJSModuleInterop module, LayoutCall<RadialBarLayout> call) = Setup<RadialBarLayout>();
         ChartDataPoint[] items = [new("Compute", 72), new("Seats", 93, "var(--color-warning)")];
 
         IRenderedComponent<RadialBarChart> cut = Render<RadialBarChart>(ps => ps.Add(p => p.Data, items).Add(p => p.ValueFormat, "{0}%"));
@@ -198,7 +198,7 @@ public class ChartsProgressTests : BunitContext
     [Fact]
     public void Polar_area_draws_a_wedge_and_label_per_item()
     {
-        (BunitJSModuleInterop module, JSRuntimeInvocationHandler<PolarAreaLayout> call) = Setup<PolarAreaLayout>();
+        (BunitJSModuleInterop module, LayoutCall<PolarAreaLayout> call) = Setup<PolarAreaLayout>();
         ChartDataPoint[] items = [new("Login", 142), new("API", 88)];
 
         IRenderedComponent<PolarAreaChart> cut = Render<PolarAreaChart>(ps => ps.Add(p => p.Data, items));
@@ -219,7 +219,7 @@ public class ChartsProgressTests : BunitContext
     [Fact]
     public void Pareto_fades_bars_past_the_vital_few_and_marks_the_threshold()
     {
-        (BunitJSModuleInterop module, JSRuntimeInvocationHandler<ParetoLayout> call) = Setup<ParetoLayout>();
+        (BunitJSModuleInterop module, LayoutCall<ParetoLayout> call) = Setup<ParetoLayout>();
         ChartDataPoint[] items = [new("DNS", 30), new("Timeout", 50), new("Other", 20)];
 
         IRenderedComponent<ParetoChart> cut = Render<ParetoChart>(ps => ps.Add(p => p.Data, items));
@@ -248,7 +248,7 @@ public class ChartsProgressTests : BunitContext
     [Fact]
     public void Marimekko_draws_cells_column_labels_and_a_segment_legend()
     {
-        (BunitJSModuleInterop module, JSRuntimeInvocationHandler<MarimekkoLayout> call) = Setup<MarimekkoLayout>();
+        (BunitJSModuleInterop module, LayoutCall<MarimekkoLayout> call) = Setup<MarimekkoLayout>();
         MarimekkoCell[] cells = [new("EU", "Free", 30), new("EU", "Pro", 10), new("US", "Free", 20), new("US", "Pro", 40)];
 
         IRenderedComponent<MarimekkoChart> cut = Render<MarimekkoChart>(ps => ps.Add(p => p.Cells, cells));
@@ -275,7 +275,7 @@ public class ChartsProgressTests : BunitContext
     [Fact]
     public void Waffle_colours_cells_by_item_and_leaves_the_rest_faint()
     {
-        (BunitJSModuleInterop module, JSRuntimeInvocationHandler<WaffleLayout> call) = Setup<WaffleLayout>();
+        (BunitJSModuleInterop module, LayoutCall<WaffleLayout> call) = Setup<WaffleLayout>();
         ChartDataPoint[] items = [new("Active", 412), new("Gone", 0), new("Invited", 96)];
 
         IRenderedComponent<WaffleChart> cut = Render<WaffleChart>(ps => ps.Add(p => p.Data, items).Add(p => p.Total, 600));
@@ -299,7 +299,7 @@ public class ChartsProgressTests : BunitContext
     [Fact]
     public void Charts_with_no_data_draw_an_empty_svg()
     {
-        (_, JSRuntimeInvocationHandler<WaterfallLayout> call) = Setup<WaterfallLayout>();
+        (_, LayoutCall<WaterfallLayout> call) = Setup<WaterfallLayout>();
         IRenderedComponent<WaterfallChart> cut = Render<WaterfallChart>();
 
         call.SetResult(new WaterfallLayout([], [], [], null, 0));
@@ -311,7 +311,7 @@ public class ChartsProgressTests : BunitContext
     [Fact]
     public void Polar_area_with_series_draws_a_wind_rose_with_a_legend()
     {
-        (BunitJSModuleInterop module, JSRuntimeInvocationHandler<PolarAreaLayout> call) = Setup<PolarAreaLayout>();
+        (BunitJSModuleInterop module, LayoutCall<PolarAreaLayout> call) = Setup<PolarAreaLayout>();
 
         IRenderedComponent<PolarAreaChart> cut = Render<PolarAreaChart>(ps => ps
             .Add(p => p.Labels, ["North", "East"])

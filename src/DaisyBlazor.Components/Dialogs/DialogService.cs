@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.AspNetCore.Components;
 
 namespace DaisyBlazor;
@@ -12,7 +13,7 @@ public sealed class DialogService : IDialogService
     public event Action<DialogReference>? OnDialogShown;
 
     /// <inheritdoc />
-    public Task<IDialogReference> ShowAsync<T>(
+    public Task<IDialogReference> ShowAsync<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] T>(
         string title,
         DialogParameters? parameters = null,
         DialogOptions? options = null)

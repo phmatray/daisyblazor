@@ -47,15 +47,15 @@
         new ChartRows(Groups.Count(g => g.Values.Any(double.IsFinite)), (double.IsFinite(Overlap) && Overlap > 0 ? Overlap : 1.6) - 1, ChartRows.DistributionChrome(ValueTitle));
 
     /// <inheritdoc />
-    protected override object BuildSpec() => new
+    protected override object BuildSpec() => ChartSpec.Of(new
     {
-        Groups = Groups.Select(g => new { g.Name, Values = g.Values.Where(double.IsFinite).ToArray() }).ToArray(),
+        Groups = Groups.Select(g => ChartSpec.Of(new { g.Name, Values = g.Values.Where(double.IsFinite).ToArray() })).ToArray(),
         Width = ViewWidth,
         Height = ViewHeight,
         ValueTitle,
         Bandwidth = double.IsFinite(Bandwidth) && Bandwidth > 0 ? Bandwidth : 0,
         Overlap = double.IsFinite(Overlap) && Overlap > 0 ? Overlap : 1.6,
-    };
+    });
 
     private string _color(RidgelineLayoutGroup g) => ChartPalette.At(g.Index, g.Index < Groups.Count ? Groups[g.Index].Color : null);
 

@@ -177,7 +177,7 @@
         if (_multi)
         {
             double[][] rings = [.. _rings.Select(r => r.Items.Select(p => p.Value).ToArray())];
-            return new { Values = Array.Empty<double>(), Size = _size, InnerRatio = InnerRadiusRatio, CenterLabel = center, Rings = rings };
+            return ChartSpec.Of(new { Values = Array.Empty<double>(), Size = _size, InnerRatio = InnerRadiusRatio, CenterLabel = center, Rings = rings });
         }
 
         double[] values = [.. _rings[0].Items.Select(p => p.Value)];
@@ -185,8 +185,8 @@
             ? [.. _rings[0].Items.Select((p, i) => (p.Label, i)).Where(x => labels.Contains(x.Label)).Select(x => x.i)]
             : [];
         return explode.Length == 0
-            ? new { Values = values, Size = _size, InnerRatio = InnerRadiusRatio, CenterLabel = center }
-            : new { Values = values, Size = _size, InnerRatio = InnerRadiusRatio, CenterLabel = center, Explode = explode, ExplodeOffset };
+            ? ChartSpec.Of(new { Values = values, Size = _size, InnerRatio = InnerRadiusRatio, CenterLabel = center })
+            : ChartSpec.Of(new { Values = values, Size = _size, InnerRatio = InnerRadiusRatio, CenterLabel = center, Explode = explode, ExplodeOffset });
     }
 
     private const double _size = 200;

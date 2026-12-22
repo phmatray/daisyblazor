@@ -58,15 +58,15 @@
     protected override string Kind => "shape";
 
     /// <inheritdoc />
-    protected override object BuildSpec() => new
+    protected override object BuildSpec() => ChartSpec.Of(new
     {
-        Shapes = Shapes.Select(s => new { Rings = (s.Rings ?? []).Select(r => (r ?? []).ToArray()).ToArray(), s.Closed }).ToArray(),
+        Shapes = Shapes.Select(s => ChartSpec.Of(new { Rings = (s.Rings ?? []).Select(r => (r ?? []).ToArray()).ToArray(), s.Closed })).ToArray(),
         Width = ViewWidth,
         Height = ViewHeight,
         KeepAspect,
         XTitle,
         YTitle,
-    };
+    });
 
     private static string _key(ChartShape shape) => shape.Group ?? shape.Name;
 

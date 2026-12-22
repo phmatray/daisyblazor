@@ -112,12 +112,12 @@
     /// <inheritdoc />
     protected override object BuildSpec()
     {
-        object[] cells = Cells.Select(c => (object)new { c.Row, c.Column, c.Value }).ToArray();
+        object[] cells = Cells.Select(c => ChartSpec.Of(new { c.Row, c.Column, c.Value })).ToArray();
 
         // Levels only when set, so the spec (and the layout cache key) of an existing chart stays as it was.
         return Levels is { } levels
-            ? new { Cells = cells, Rows, Columns, Min, Max, Width = ViewWidth, Height = ViewHeight, Levels = Math.Clamp(levels, 2, 10) }
-            : new { Cells = cells, Rows, Columns, Min, Max, Width = ViewWidth, Height = ViewHeight };
+            ? ChartSpec.Of(new { Cells = cells, Rows, Columns, Min, Max, Width = ViewWidth, Height = ViewHeight, Levels = Math.Clamp(levels, 2, 10) })
+            : ChartSpec.Of(new { Cells = cells, Rows, Columns, Min, Max, Width = ViewWidth, Height = ViewHeight });
     }
 
     private string _color => ChartPalette.At(0, Color);

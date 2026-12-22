@@ -178,22 +178,22 @@
         bool classic = CandleStyle is CandlestickStyle.Candle or CandlestickStyle.Ohlc or CandlestickStyle.HighLow;
         if (classic && Indicators.Count == 0 && !volume)
         {
-            return new
+            return ChartSpec.Of(new
             {
-                Candles = Candles.Select(c => new
+                Candles = Candles.Select(c => ChartSpec.Of(new
                 {
                     c.Time,
                     c.Open,
                     c.High,
                     c.Low,
                     c.Close,
-                }).ToArray(),
+                })).ToArray(),
                 Width = ViewWidth,
                 Height = ViewHeight,
-            };
+            });
         }
 
-        object[] candles = Candles.Select(c => (object)new
+        object[] candles = Candles.Select(c => ChartSpec.Of(new
         {
             c.Time,
             c.Open,
@@ -201,20 +201,20 @@
             c.Low,
             c.Close,
             c.Volume,
-        }).ToArray();
-        object[] indicators = Indicators.Select(i => (object)new
+        })).ToArray();
+        object[] indicators = Indicators.Select(i => ChartSpec.Of(new
         {
             Kind = i.Kind.ToString().ToLowerInvariant(),
             i.Period,
             i.StdDev,
             i.SlowPeriod,
             i.SignalPeriod,
-        }).ToArray();
+        })).ToArray();
 
         // The candle, OHLC and high–low styles share one geometry, so their spec has no style.
         return classic
-            ? (object)new { Candles = candles, Width = ViewWidth, Height = ViewHeight, Indicators = indicators, ShowVolume = volume }
-            : new { Candles = candles, Width = ViewWidth, Height = ViewHeight, Indicators = indicators, ShowVolume = volume, Style = CandleStyle.ToString().ToLowerInvariant() };
+            ? ChartSpec.Of(new { Candles = candles, Width = ViewWidth, Height = ViewHeight, Indicators = indicators, ShowVolume = volume })
+            : ChartSpec.Of(new { Candles = candles, Width = ViewWidth, Height = ViewHeight, Indicators = indicators, ShowVolume = volume, Style = CandleStyle.ToString().ToLowerInvariant() });
     }
 
     private bool _closeOnly => CandleStyle is CandlestickStyle.Line or CandlestickStyle.Area;

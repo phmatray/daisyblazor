@@ -40,10 +40,10 @@ public class ChartsHierarchyTests : BunitContext
 
     private static readonly HierarchyLayout _emptyHierarchy = new([], [], 0, 0);
 
-    private (BunitJSModuleInterop Module, JSRuntimeInvocationHandler<T> Call) _setup<T>()
+    private (BunitJSModuleInterop Module, LayoutCall<T> Call) _setup<T>()
     {
         BunitJSModuleInterop module = this.SetupChartModule();
-        return (module, module.Setup<T>("layout", _ => true));
+        return (module, module.SetupLayout<T>("layout", _ => true));
     }
 
     private static string _spec(BunitJSModuleInterop module, string kind)
@@ -56,7 +56,7 @@ public class ChartsHierarchyTests : BunitContext
     private void _hierarchyChart<TChart>(string kind, Func<IRenderedComponent<TChart>> render, string specFragment, Action<IRenderedComponent<TChart>> drawn)
         where TChart : IComponent
     {
-        (BunitJSModuleInterop module, JSRuntimeInvocationHandler<HierarchyLayout> call) = _setup<HierarchyLayout>();
+        (BunitJSModuleInterop module, LayoutCall<HierarchyLayout> call) = _setup<HierarchyLayout>();
 
         IRenderedComponent<TChart> cut = render();
 
@@ -114,7 +114,7 @@ public class ChartsHierarchyTests : BunitContext
     [Fact]
     public void Hierarchy_charts_with_no_data_draw_an_empty_chart()
     {
-        (BunitJSModuleInterop module, JSRuntimeInvocationHandler<HierarchyLayout> call) = _setup<HierarchyLayout>();
+        (BunitJSModuleInterop module, LayoutCall<HierarchyLayout> call) = _setup<HierarchyLayout>();
         call.SetResult(_emptyHierarchy);
 
         IRenderedComponent<TreemapChart> treemap = Render<TreemapChart>();
@@ -132,7 +132,7 @@ public class ChartsHierarchyTests : BunitContext
     [Fact]
     public void Chord_draws_arcs_ribbons_and_labels()
     {
-        (BunitJSModuleInterop module, JSRuntimeInvocationHandler<ChordLayout> call) = _setup<ChordLayout>();
+        (BunitJSModuleInterop module, LayoutCall<ChordLayout> call) = _setup<ChordLayout>();
         ChordLayout layout = new(
             [new("Gateway", 6, "M0,-100Z", 110, 0, "start"), new("Auth", 4, "M0,100Z", -110, 0, "end"), new("Projects", 2, "M100,0Z", 0, 110, "middle")],
             [new(0, 1, 4, 4, "M1,1Z"), new(0, 2, 2, 2, "M2,2Z")],
@@ -156,7 +156,7 @@ public class ChartsHierarchyTests : BunitContext
     [Fact]
     public void Network_draws_links_nodes_labels_and_group_legend()
     {
-        (BunitJSModuleInterop module, JSRuntimeInvocationHandler<GraphLayout> call) = _setup<GraphLayout>();
+        (BunitJSModuleInterop module, LayoutCall<GraphLayout> call) = _setup<GraphLayout>();
         GraphLayout layout = new(
             [new("Gateway", "Edge", 0, 2, 100, 100, 8), new("Auth", "Core", 1, 1, 300, 200, 7), new("Projects", null, -1, 1, 500, 100, 7)],
             [new(0, 1, 4, 5, "M100,100L300,200"), new(0, 2, 2, 3, "M100,100L500,100")],
@@ -184,7 +184,7 @@ public class ChartsHierarchyTests : BunitContext
     [Fact]
     public void Arc_diagram_draws_arcs_and_rotated_names()
     {
-        (BunitJSModuleInterop module, JSRuntimeInvocationHandler<GraphLayout> call) = _setup<GraphLayout>();
+        (BunitJSModuleInterop module, LayoutCall<GraphLayout> call) = _setup<GraphLayout>();
         GraphLayout layout = new(
             [new("Gateway", null, -1, 2, 100, 280, 5), new("Auth", null, -1, 1, 300, 280, 4), new("Projects", null, -1, 1, 500, 280, 4)],
             [new(0, 1, 4, 6, "M100,280A100,100 0 0,1 300,280"), new(0, 2, 2, 3, "M100,280A200,200 0 0,1 500,280")],
@@ -205,9 +205,9 @@ public class ChartsHierarchyTests : BunitContext
     [Fact]
     public void Graph_charts_with_no_links_draw_an_empty_chart()
     {
-        (BunitJSModuleInterop module, JSRuntimeInvocationHandler<GraphLayout> call) = _setup<GraphLayout>();
+        (BunitJSModuleInterop module, LayoutCall<GraphLayout> call) = _setup<GraphLayout>();
         call.SetResult(new GraphLayout([], [], [], 0));
-        module.Setup<ChordLayout>("layout", inv => (string?)inv.Arguments[0] == "chord").SetResult(new ChordLayout([], [], 0, 0));
+        module.SetupLayout<ChordLayout>("layout", inv => (string?)inv.Arguments[0] == "chord").SetResult(new ChordLayout([], [], 0, 0));
 
         IRenderedComponent<NetworkChart> network = Render<NetworkChart>();
         IRenderedComponent<ChordChart> chord = Render<ChordChart>(ps => ps.Add(p => p.Links, [new GraphLink("A", "A", 3)]));
@@ -234,8 +234,8 @@ public class ChartsHierarchyTests : BunitContext
     {
         SetRendererInfo(new RendererInfo("WebAssembly", isInteractive: true));
         BunitJSModuleInterop module = this.SetupChartModule();
-        module.Setup<HierarchyLayout>("layout", i => !_lastSpec(i).Contains("\"focus\"")).SetResult(_hierarchy);
-        module.Setup<HierarchyLayout>("layout", i => _lastSpec(i).Contains("\"focus\":[\"Platform\"]")).SetResult(_platform);
+        module.SetupLayout<HierarchyLayout>("layout", i => !_lastSpec(i).Contains("\"focus\"")).SetResult(_hierarchy);
+        module.SetupLayout<HierarchyLayout>("layout", i => _lastSpec(i).Contains("\"focus\":[\"Platform\"]")).SetResult(_platform);
         return module;
     }
 
@@ -392,9 +392,9 @@ public class ChartsHierarchyTests : BunitContext
             ],
             ["CI/CD"], 320, 180)
         { Focus = ["CI/CD", "A / B"] };
-        module.Setup<HierarchyLayout>("layout", i => !_lastSpec(i).Contains("\"focus\"")).SetResult(whole);
-        module.Setup<HierarchyLayout>("layout", i => _lastSpec(i).Contains("\"focus\":[\"CI/CD\"]")).SetResult(cicd);
-        module.Setup<HierarchyLayout>("layout", i => _lastSpec(i).Contains("\"focus\":[\"CI/CD\",\"A / B\"]")).SetResult(ab);
+        module.SetupLayout<HierarchyLayout>("layout", i => !_lastSpec(i).Contains("\"focus\"")).SetResult(whole);
+        module.SetupLayout<HierarchyLayout>("layout", i => _lastSpec(i).Contains("\"focus\":[\"CI/CD\"]")).SetResult(cicd);
+        module.SetupLayout<HierarchyLayout>("layout", i => _lastSpec(i).Contains("\"focus\":[\"CI/CD\",\"A / B\"]")).SetResult(ab);
         return module;
     }
 
@@ -501,7 +501,7 @@ public class ChartsHierarchyTests : BunitContext
     public void Sunburst_hides_a_label_its_arc_would_cut_to_three_letters()
     {
         // At tile size the docs cover showed "Bil…" and "Inv…": a stub that names nothing.
-        (_, JSRuntimeInvocationHandler<HierarchyLayout> call) = _setup<HierarchyLayout>();
+        (_, LayoutCall<HierarchyLayout> call) = _setup<HierarchyLayout>();
         HierarchyLayoutNode Arc(string name, double room) => new(name, name, 1, 0, true, 10, 0, 40, 1, 80, "M0,0Z", 0, -60, 0, room, 20) { Names = [name] };
         call.SetResult(new HierarchyLayout([Arc("Billing", 30), Arc("Invoices", 60), Arc("Deployments", 45)], ["Billing"], 100, 100));
 

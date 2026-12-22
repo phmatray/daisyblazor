@@ -128,7 +128,7 @@
             _leanKey = key;
         }
 
-        return new
+        return ChartSpec.Of(new
         {
             Features = _lean,
             Values,
@@ -144,7 +144,7 @@
             NoDataColor = NoDataColor ?? $"url(#{_hatchId})",
             Width = ViewWidth,
             Height = ViewHeight,
-        };
+        });
     }
 
     private readonly string _hatchId = "nodata-" + Guid.NewGuid().ToString("N")[..8];
@@ -173,7 +173,7 @@
             JsonElement properties = feature.TryGetProperty("properties", out JsonElement p) && p.ValueKind == JsonValueKind.Object ? p : default;
             string? id = Text(properties, idProperty) ?? Text(feature, idProperty);
             string? name = Text(properties, nameProperty);
-            lean.Add(new { Id = id ?? string.Empty, Name = name ?? id ?? string.Empty, Geometry = geometry });
+            lean.Add(ChartSpec.Of(new { Id = id ?? string.Empty, Name = name ?? id ?? string.Empty, Geometry = geometry }));
         }
 
         return [.. lean];

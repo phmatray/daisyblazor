@@ -9,13 +9,14 @@
     <RootNamespace>DaisyBlazor</RootNamespace>
     <AssemblyName>DaisyBlazor.Components</AssemblyName>
 
+    <!-- Native AOT consumers can use it: trim and AOT analyzers on, warnings fail the build (docs/adr/0040). -->
+    <IsAotCompatible>true</IsAotCompatible>
     <IsPackable>true</IsPackable>
     <PackageId>DaisyBlazor.Components</PackageId>
     <Description>A Tailwind CSS v4 + daisyUI v5 component kit for Blazor: 60+ daisyUI-native components, a MudBlazor-compatible API surface, dialog/snackbar/theming services, and a shippable CSS preset. Usable in any Blazor Server or WebAssembly app.</Description>
 
-    <!-- CA1711: *EventArgs names intentionally mirror MudBlazor's public API for drop-in parity.
-         IL2072: Blazor Server is not trimmed; the dialog host opens components reflectively by design. -->
-    <NoWarn>$(NoWarn);CA1711;IL2072</NoWarn>
+    <!-- CA1711: *EventArgs names intentionally mirror MudBlazor's public API for drop-in parity. -->
+    <NoWarn>$(NoWarn);CA1711</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

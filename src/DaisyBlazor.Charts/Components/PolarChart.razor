@@ -133,13 +133,13 @@
     /// <inheritdoc />
     protected override object BuildSpec()
     {
-        object series = Series.Select(s => new { Points = (s.Points ?? []).Select(p => new { A = p.Angle, R = p.Radius }).ToArray() }).ToArray();
-        object ticks = _angleTicks().Select(v => new { Value = v, Label = _format(AngleFormat, v) }).ToArray();
+        object series = Series.Select(s => ChartSpec.Of(new { Points = (s.Points ?? []).Select(p => ChartSpec.Of(new { A = p.Angle, R = p.Radius })).ToArray() })).ToArray();
+        object ticks = _angleTicks().Select(v => ChartSpec.Of(new { Value = v, Label = _format(AngleFormat, v) })).ToArray();
         string mode = Mode.ToString().ToLowerInvariant();
         // Unstacked charts send the original spec, so they lay out exactly as before.
         return _stack
-            ? new { Series = series, Width = ViewWidth, Height = ViewHeight, AngleMax = _turn, StartAngle, Clockwise, AngleTicks = ticks, Mode = mode, Smooth, Closed, Levels, Stacked = true, Percent }
-            : new { Series = series, Width = ViewWidth, Height = ViewHeight, AngleMax = _turn, StartAngle, Clockwise, AngleTicks = ticks, Mode = mode, Smooth, Closed, Levels };
+            ? ChartSpec.Of(new { Series = series, Width = ViewWidth, Height = ViewHeight, AngleMax = _turn, StartAngle, Clockwise, AngleTicks = ticks, Mode = mode, Smooth, Closed, Levels, Stacked = true, Percent })
+            : ChartSpec.Of(new { Series = series, Width = ViewWidth, Height = ViewHeight, AngleMax = _turn, StartAngle, Clockwise, AngleTicks = ticks, Mode = mode, Smooth, Closed, Levels });
     }
 
     private bool _stack => Stacked || Percent;

@@ -32,10 +32,10 @@ internal static class ChartFakes
     public static BunitJSModuleInterop SetupCharts(this BunitJSInterop js, LineLayout? line = null, BarLayout? bar = null, PieLayout? pie = null, SparkLayout? spark = null)
     {
         BunitJSModuleInterop module = js.SetupModule(ModulePath);
-        module.Setup<LineLayout>("observe", i => Kind(i) == "line").SetResult(line ?? Line);
-        module.Setup<BarLayout>("observe", i => Kind(i) == "bar").SetResult(bar ?? Bar);
-        module.Setup<SparkLayout>("observe", i => Kind(i) == "spark").SetResult(spark ?? Spark);
-        module.Setup<PieLayout>("layout", i => (string?)i.Arguments[0] == "pie").SetResult(pie ?? Pie);
+        module.SetupLayout<LineLayout>("observe", i => Kind(i) == "line").SetResult(line ?? Line);
+        module.SetupLayout<BarLayout>("observe", i => Kind(i) == "bar").SetResult(bar ?? Bar);
+        module.SetupLayout<SparkLayout>("observe", i => Kind(i) == "spark").SetResult(spark ?? Spark);
+        module.SetupLayout<PieLayout>("layout", i => (string?)i.Arguments[0] == "pie").SetResult(pie ?? Pie);
         module.SetupVoid("unobserve");
         return module;
     }
@@ -60,5 +60,22 @@ internal static class ChartFakes
         return JsonSerializer.Serialize(spec, _web);
     }
 
+    /// <summary>
+    /// Sets up a call that answers with a layout. The charts read it as JSON, as the browser sends it.
+    /// </summary>
+    public static LayoutCall<TLayout> SetupLayout<TLayout>(this BunitJSModuleInterop module, string method, InvocationMatcher matcher) =>
+        new(module.Setup<JsonElement>(method, matcher));
+
+    /// <summary>The JSON of a layout, as the browser sends it.</summary>
+    public static JsonElement Json<TLayout>(TLayout layout) => JsonSerializer.SerializeToElement(layout, _web);
+
     private static string? Kind(JSRuntimeInvocation call) => (string?)call.Arguments[1];
+}
+
+/// <summary>A layout call set up with <see cref="ChartFakes.SetupLayout"/>.</summary>
+internal sealed class LayoutCall<TLayout>(JSRuntimeInvocationHandler<JsonElement> handler)
+{
+    public void SetResult(TLayout layout) => handler.SetResult(ChartFakes.Json(layout));
+
+    public void SetException(Exception exception) => handler.SetException(exception);
 }

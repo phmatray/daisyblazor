@@ -22,7 +22,7 @@ public class RangeSelectorTests : BunitContext
     private IRenderedComponent<RangeSelector> RenderSelector(DateTime from = default, DateTime to = default, TimeSpan? step = null)
     {
         BunitJSModuleInterop module = this.SetupChartModule();
-        module.Setup<RangeSelectorLayout>("observe", _ => true).SetResult(_layout);
+        module.SetupLayout<RangeSelectorLayout>("observe", _ => true).SetResult(_layout);
         module.SetupVoid("unobserve");
         IRenderedComponent<RangeSelector> cut = Render<RangeSelector>(ps => ps
             .Add(p => p.Points, _days)
@@ -134,7 +134,7 @@ public class RangeSelectorTests : BunitContext
     public void No_points_draws_an_empty_overview_without_handles()
     {
         BunitJSModuleInterop module = this.SetupChartModule();
-        module.Setup<RangeSelectorLayout>("observe", _ => true).SetResult(_layout with { Area = "", Line = "" });
+        module.SetupLayout<RangeSelectorLayout>("observe", _ => true).SetResult(_layout with { Area = "", Line = "" });
         IRenderedComponent<RangeSelector> cut = Render<RangeSelector>();
 
         cut.WaitForAssertion(() => cut.Find("svg[role=img]").ShouldNotBeNull());

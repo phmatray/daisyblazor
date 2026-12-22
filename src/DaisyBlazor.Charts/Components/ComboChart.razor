@@ -68,11 +68,11 @@
     protected override string Kind => "combo";
 
     /// <inheritdoc />
-    protected override object BuildSpec() => new
+    protected override object BuildSpec() => ChartSpec.Of(new
     {
         Labels,
-        Bars = Bars.Select(s => new { s.Name, s.Data }).ToArray(),
-        Lines = Lines.Select(s => new { s.Name, s.Data }).ToArray(),
+        Bars = Bars.Select(s => ChartSpec.Of(new { s.Name, s.Data })).ToArray(),
+        Lines = Lines.Select(s => ChartSpec.Of(new { s.Name, s.Data })).ToArray(),
         StackBars,
         Smooth,
         SecondaryAxis,
@@ -80,7 +80,7 @@
         Y2LabelPad = _labelPad(SecondaryValueFormat),
         Width = ViewWidth,
         Height = ViewHeight,
-    };
+    });
 
     // The layout sizes its margins from D3's tick labels (like "1,000" or "0.5"); the axes draw this
     // format's. How many characters it adds at most, over a few probe values.

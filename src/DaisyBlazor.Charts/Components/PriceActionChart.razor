@@ -118,9 +118,9 @@
     protected override string Kind => "price-action";
 
     /// <inheritdoc />
-    protected override object BuildSpec() => new
+    protected override object BuildSpec() => ChartSpec.Of(new
     {
-        Prices = Prices.Select(p => new { p.Time, p.Open, p.High, p.Low, p.Close }).ToArray(),
+        Prices = Prices.Select(p => ChartSpec.Of(new { p.Time, p.Open, p.High, p.Low, p.Close })).ToArray(),
         Kind = ChartKind.ToString().ToLowerInvariant(),
         BoxSize,
         Reversal,
@@ -129,7 +129,7 @@
         AtrPeriod,
         Width = ViewWidth,
         Height = ViewHeight,
-    };
+    });
 
     private string _format(double value) => string.Format(CultureInfo.CurrentCulture, ValueFormat, value);
 

@@ -69,19 +69,19 @@
     /// <inheritdoc />
     protected override object BuildSpec()
     {
-        object[] points = Points.Select(p => (object)new
+        object[] points = Points.Select(p => ChartSpec.Of(new
         {
             p.Date,
             p.Label,
             p.Low,
             p.High,
             p.Center,
-        }).ToArray();
+        })).ToArray();
 
         // Step only when set, so the spec (and the layout cache key) of an existing chart stays as it was.
         return Step
-            ? (object)new { Points = points, Width = ViewWidth, Height = ViewHeight, Smooth, Step }
-            : new { Points = points, Width = ViewWidth, Height = ViewHeight, Smooth };
+            ? ChartSpec.Of(new { Points = points, Width = ViewWidth, Height = ViewHeight, Smooth, Step })
+            : ChartSpec.Of(new { Points = points, Width = ViewWidth, Height = ViewHeight, Smooth });
     }
 
     private string _color => ChartPalette.At(0, Color);

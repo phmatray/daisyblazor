@@ -53,15 +53,15 @@
     protected override string Kind => "hexbin";
 
     /// <inheritdoc />
-    protected override object BuildSpec() => new
+    protected override object BuildSpec() => ChartSpec.Of(new
     {
-        Points = Points.Where(p => double.IsFinite(p.X) && double.IsFinite(p.Y)).Select(p => new { p.X, p.Y }).ToArray(),
+        Points = Points.Where(p => double.IsFinite(p.X) && double.IsFinite(p.Y)).Select(p => ChartSpec.Of(new { p.X, p.Y })).ToArray(),
         Width = ViewWidth,
         Height = ViewHeight,
         XTitle,
         YTitle,
         Radius,
-    };
+    });
 
     private readonly string _clipId = "hexclip-" + Guid.NewGuid().ToString("N")[..8];
 

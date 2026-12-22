@@ -229,7 +229,7 @@
     /// <inheritdoc />
     protected override object BuildSpec() => WithMarkers(WithTrendline(_spec(), Stacked || Percent ? ChartTrendline.None : Trendline, TrendlineOrder, TrendlinePeriod), Markers, Labels ?? []);
 
-    private object _spec()
+    private ChartSpec _spec()
     {
         IReadOnlyList<double>[] series = _series.Select(s => s.Data ?? []).ToArray();
         IReadOnlyList<string> labels = Labels ?? [];
@@ -238,17 +238,17 @@
         // chart stays as it was.
         if (Horizontal || _references.Count > 0 || _bands.Count > 0)
         {
-            return new
+            return ChartSpec.Of(new
             {
                 Series = series, Labels = labels, Stacked, Percent, Smooth, Step, ShowGrid, Horizontal,
-                References = _references.Select(r => new { r.Value, r.Label }).ToArray(),
-                Bands = _bands.Select(b => new { b.From, b.To, b.Label }).ToArray(),
-            };
+                References = _references.Select(r => ChartSpec.Of(new { r.Value, r.Label })).ToArray(),
+                Bands = _bands.Select(b => ChartSpec.Of(new { b.From, b.To, b.Label })).ToArray(),
+            });
         }
 
         return Percent || Step
-            ? (object)new { Series = series, Labels = labels, Stacked, Percent, Smooth, Step, ShowGrid }
-            : new { Series = series, Labels = labels, Stacked, Smooth, ShowGrid };
+            ? ChartSpec.Of(new { Series = series, Labels = labels, Stacked, Percent, Smooth, Step, ShowGrid })
+            : ChartSpec.Of(new { Series = series, Labels = labels, Stacked, Smooth, ShowGrid });
     }
 
     // Per-instance id for the SVG <desc> that exposes the plotted values to screen readers.

@@ -34,7 +34,7 @@ public class ChartsFinancialTests : BunitContext
                 new(2, false, 11, 10, "Oct 19, 2026 10:00", "Oct 19, 2026 10:00", 150, 40, 150, 200),
             ],
             [new(100, "1"), new(150, "2")], [new(200, "10", 10)], _plot);
-        module.Setup<PriceActionLayout>("layout", _ => true).SetResult(layout);
+        module.SetupLayout<PriceActionLayout>("layout", _ => true).SetResult(layout);
 
         IRenderedComponent<PriceActionChart> cut = Render<PriceActionChart>(ps => ps
             .Add(p => p.Prices, _prices)
@@ -63,7 +63,7 @@ public class ChartsFinancialTests : BunitContext
         {
             Strokes = [new(100, 200, 100, 160, false), new(100, 160, 100, 120, true)],
         };
-        module.Setup<PriceActionLayout>("layout", _ => true).SetResult(layout);
+        module.SetupLayout<PriceActionLayout>("layout", _ => true).SetResult(layout);
 
         IRenderedComponent<PriceActionChart> cut = Render<PriceActionChart>(ps => ps
             .Add(p => p.Prices, _prices)
@@ -92,7 +92,7 @@ public class ChartsFinancialTests : BunitContext
                 new(2, false, 11, 9, "b", "c", 130, 20, 180, 220) { Marks = [220, 200, 180] },
             ],
             [new(100, "1"), new(130, "2")], [], _plot);
-        module.Setup<PriceActionLayout>("layout", _ => true).SetResult(layout);
+        module.SetupLayout<PriceActionLayout>("layout", _ => true).SetResult(layout);
 
         IRenderedComponent<PriceActionChart> cut = Render<PriceActionChart>(ps => ps
             .Add(p => p.Prices, _prices)
@@ -111,7 +111,7 @@ public class ChartsFinancialTests : BunitContext
     public void Line_break_with_no_prices_still_asks_for_a_layout()
     {
         BunitJSModuleInterop module = this.SetupChartModule();
-        module.Setup<PriceActionLayout>("layout", _ => true).SetResult(new PriceActionLayout("linebreak", 0, 2, [], [], [], _plot));
+        module.SetupLayout<PriceActionLayout>("layout", _ => true).SetResult(new PriceActionLayout("linebreak", 0, 2, [], [], [], _plot));
 
         IRenderedComponent<PriceActionChart> cut = Render<PriceActionChart>(ps => ps
             .Add(p => p.ChartKind, PriceActionKind.LineBreak)

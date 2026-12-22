@@ -117,9 +117,9 @@
     }
 
     /// <inheritdoc />
-    protected override object BuildSpec() => new
+    protected override object BuildSpec() => ChartSpec.Of(new
     {
-        Tasks = Tasks.Select(t => new
+        Tasks = Tasks.Select(t => ChartSpec.Of(new
         {
             t.Name,
             t.Start,
@@ -128,14 +128,14 @@
             t.Progress,
             t.Row,
             t.Color,
-        }).ToArray(),
+        })).ToArray(),
         Today = ShowToday ? Today ?? DateTime.Today : (DateTime?)null,
         Width = ViewWidth,
         Height = ViewHeight,
         Headers = ShowGroupHeaders,
         From,
         To,
-    };
+    });
 
     private string _color(int group, GanttLayout layout) =>
         GroupColors is not null && group >= 0 && group < layout.Groups.Count && GroupColors.TryGetValue(layout.Groups[group], out string? c) ? c : ChartPalette.At(Math.Max(0, group));

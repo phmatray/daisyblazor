@@ -134,8 +134,8 @@
 
         // Stacked and Percent only when set, so the spec (and the layout cache key) of an existing chart stays as it was.
         return Stacked || Percent
-            ? new { Axes = Labels.ToArray(), Series = series, Width = ViewWidth, Height = ViewHeight, Max, Levels, Grid = grid, Stacked, Percent }
-            : new { Axes = Labels.ToArray(), Series = series, Width = ViewWidth, Height = ViewHeight, Max, Levels, Grid = grid };
+            ? ChartSpec.Of(new { Axes = Labels.ToArray(), Series = series, Width = ViewWidth, Height = ViewHeight, Max, Levels, Grid = grid, Stacked, Percent })
+            : ChartSpec.Of(new { Axes = Labels.ToArray(), Series = series, Width = ViewWidth, Height = ViewHeight, Max, Levels, Grid = grid });
     }
 
     // Percent mode: series s's share of the positive total on spoke i, as the layout draws it.

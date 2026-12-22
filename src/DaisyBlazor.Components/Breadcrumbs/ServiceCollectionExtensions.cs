@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace DaisyBlazor;
@@ -60,7 +61,7 @@ public static class DaisyBlazorServiceCollectionExtensions
     /// <param name="services">The service collection to add to.</param>
     /// <param name="configure">Optional callback to customise the options (home icon, home title key).</param>
     /// <returns>The service collection for chaining.</returns>
-    public static IServiceCollection AddDaisyBlazorBreadcrumbs<TResource, TSource>(
+    public static IServiceCollection AddDaisyBlazorBreadcrumbs<TResource, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TSource>(
         this IServiceCollection services,
         Action<BreadcrumbServiceOptions>? configure = null)
         where TResource : class
